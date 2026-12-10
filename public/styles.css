@@ -390,29 +390,77 @@ a:hover {
 }
 
 .site-footer {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 0.75rem 1.25rem;
-  margin-top: clamp(2.5rem, 8vh, 4rem);
-  padding-top: 1.1rem;
+  display: grid;
+  justify-items: center;
+  gap: 0.55rem;
+  margin-top: clamp(2.75rem, 9vh, 4.5rem);
+  padding: 1.5rem 0.5rem 0.25rem;
   border-top: 1px solid var(--line);
   color: var(--muted);
   font-size: 0.9rem;
+  text-align: center;
 }
 
-.site-footer p {
+.footer-mark {
   margin: 0;
+  color: var(--brand);
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  text-decoration: none;
 }
 
-.site-footer a {
+.footer-mark span {
+  color: var(--brand);
+}
+
+.footer-tagline {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.92rem;
+}
+
+.footer-rule {
+  width: min(100%, 14rem);
+  height: 1px;
+  margin: 0.45rem 0 0.15rem;
+  background: var(--line);
+  border: 0;
+}
+
+.footer-credit {
+  margin: 0;
+  font-size: 0.88rem;
+}
+
+.footer-credit strong {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.85rem 1.25rem;
+  margin: 0.15rem 0 0;
+}
+
+.footer-links a {
   color: inherit;
   text-decoration: none;
   font-weight: 600;
 }
 
-.site-footer a:hover {
-  color: var(--brand);
+.footer-links a:hover,
+.footer-mark:hover {
+  color: var(--brand-hover);
+}
+
+.footer-copy {
+  margin: 0.15rem 0 0;
+  font-size: 0.82rem;
+  opacity: 0.9;
 }
 
 .simple-page {
@@ -502,9 +550,5 @@ a:hover {
 
   .share-actions .btn {
     width: 100%;
-  }
-
-  .site-footer {
-    flex-direction: column;
   }
 }

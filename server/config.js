@@ -29,10 +29,15 @@ export const config = {
     from: process.env.MAIL_FROM || 'Projeto Muru <noreply@localhost>',
   },
   privacy: {
-    controllerName: process.env.PRIVACY_CONTROLLER_NAME || '[Nome do controlador — a definir]',
-    contactEmail: process.env.PRIVACY_CONTACT_EMAIL || '[e-mail de contato — a definir]',
+    brandName: process.env.PRIVACY_BRAND_NAME || 'MACODE',
+    controllerName:
+      process.env.PRIVACY_CONTROLLER_NAME ||
+      'MURILO MOURA MACEDO DESENVOLVIMENTO DE SOFTWARE LTDA',
+    controllerCnpj: process.env.PRIVACY_CONTROLLER_CNPJ || '60.305.641/0001-86',
+    contactEmail: process.env.PRIVACY_CONTACT_EMAIL || '',
     retentionNote: process.env.PRIVACY_RETENTION_NOTE || '[prazo de retenção — a definir]',
     noticeVersion: process.env.PRIVACY_NOTICE_VERSION || '1',
+    lastUpdated: process.env.PRIVACY_LAST_UPDATED || '10/12/2026',
   },
   corsOrigin: process.env.CORS_ORIGIN || '',
   tokenTtlHours: Number(process.env.TOKEN_TTL_HOURS) || 48,

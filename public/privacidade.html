@@ -6,7 +6,7 @@
     <title>Sua privacidade no Projeto Muru</title>
     <meta
       name="description"
-      content="Como o Projeto Muru trata o e-mail da lista de espera e as sugestões de nome nesta fase."
+      content="Como o Projeto Muru trata o e-mail da lista de espera e as sugestões nesta fase."
     />
     <meta name="theme-color" content="#6943A5" />
     <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
@@ -31,7 +31,7 @@
         <h1>Sua privacidade no Projeto Muru</h1>
         <p>
           <strong>Última atualização:</strong>
-          <span class="placeholder">[DATA REAL DA PUBLICAÇÃO]</span>
+          <span data-privacy="lastUpdated">10/12/2026</span>
         </p>
         <p>
           Nesta fase, o Projeto Muru ainda não é uma rede social aberta ao público. Esta página explica
@@ -39,12 +39,26 @@
           contato com a gente.
         </p>
 
-        <h2>Quem cuida dos seus dados?</h2>
+        <h2 id="quem">Quem está por trás da Muru?</h2>
         <p>
-          O responsável pelo tratamento dos dados é
-          <span class="placeholder" data-privacy="controllerName">[NOME OU RAZÃO SOCIAL DO CONTROLADOR]</span>.
-          Para falar sobre privacidade ou exercer seus direitos, escreva para
-          <span class="placeholder" data-privacy="contactEmail">[E-MAIL REAL DE CONTATO]</span>.
+          A Muru é uma iniciativa da <strong data-privacy="brandName">MACODE</strong>, empresa
+          brasileira de desenvolvimento de software, responsável pelo tratamento dos dados pessoais
+          coletados neste site.
+        </p>
+        <p>
+          <strong>Razão social:</strong>
+          <span data-privacy="controllerName">MURILO MOURA MACEDO DESENVOLVIMENTO DE SOFTWARE LTDA</span><br />
+          <strong>CNPJ:</strong>
+          <span data-privacy="controllerCnpj">60.305.641/0001-86</span>
+        </p>
+
+        <h2 id="contato">Contato</h2>
+        <p>
+          Para dúvidas sobre privacidade, solicitações de exclusão de dados ou outras questões
+          relacionadas às suas informações pessoais, entre em contato pelo nosso canal de atendimento
+          <span id="contact-email-wrap" hidden
+            >: <a id="contact-email-link" data-privacy="contactEmail" href="#"></a></span
+          >.
         </p>
 
         <h2>O que pedimos e por quê?</h2>
@@ -87,8 +101,8 @@
 
         <h2>Como cancelar a inscrição?</h2>
         <p>
-          Você pode pedir o cancelamento da sua inscrição pelo e-mail de contato indicado acima. Se
-          você tiver um link de confirmação ainda válido, também é possível cancelar por meio do
+          Você pode pedir o cancelamento da sua inscrição pelo canal de contato indicado nesta página.
+          Se você tiver um link de confirmação ainda válido, também é possível cancelar por meio do
           endpoint seguro associado a esse token.
         </p>
         <p>
@@ -129,8 +143,11 @@
           revogação do consentimento.
         </p>
         <p>
-          Para fazer uma solicitação, escreva para
-          <span class="placeholder" data-privacy="contactEmail">[E-MAIL REAL DE CONTATO]</span>.
+          Para fazer uma solicitação, use o
+          <a href="#contato">canal de atendimento</a>
+          <span id="rights-email-wrap" hidden>
+            (<a id="rights-email-link" href="#"></a>)</span
+          >.
         </p>
 
         <h2>Como protegemos os dados?</h2>
@@ -145,31 +162,62 @@
         <p>
           Podemos atualizar esta política conforme o projeto evoluir. A data da última atualização
           estará sempre indicada no início da página. Versão do aviso apresentado no formulário:
-          <span class="placeholder" data-privacy="noticeVersion">1</span>.
+          <span data-privacy="noticeVersion">1</span>.
         </p>
 
         <p style="margin-top: 2rem"><a href="/">Voltar à página inicial</a></p>
       </main>
 
       <footer class="site-footer">
-        <p>Projeto Muru</p>
-        <p><a href="/">Início</a></p>
+        <a class="footer-mark" href="/">muru<span>.</span></a>
+        <p class="footer-tagline">Feito para aproximar pessoas.</p>
+        <hr class="footer-rule" />
+        <p class="footer-credit">Um projeto da <strong>MACODE.</strong></p>
+        <nav class="footer-links" aria-label="Rodapé">
+          <a href="/privacidade.html">Privacidade</a>
+          <a href="#contato">Contato</a>
+        </nav>
+        <p class="footer-copy">© 2026 Muru</p>
       </footer>
     </div>
 
     <script type="module">
+      function isUsable(value) {
+        if (!value) return false;
+        const text = String(value).trim();
+        return text.length > 0 && !text.includes('a definir') && !text.startsWith('[');
+      }
+
       try {
         const res = await fetch('/api/privacy-meta');
         if (!res.ok) throw new Error('fail');
         const data = await res.json();
+
         for (const [key, value] of Object.entries(data)) {
-          if (!value || String(value).includes('a definir')) continue;
+          if (!isUsable(value)) continue;
           document.querySelectorAll(`[data-privacy="${key}"]`).forEach((el) => {
             el.textContent = value;
+            el.classList.remove('placeholder');
           });
         }
+
+        if (isUsable(data.contactEmail)) {
+          const email = String(data.contactEmail).trim();
+          const contactWrap = document.getElementById('contact-email-wrap');
+          const contactLink = document.getElementById('contact-email-link');
+          const rightsWrap = document.getElementById('rights-email-wrap');
+          const rightsLink = document.getElementById('rights-email-link');
+
+          contactWrap.hidden = false;
+          contactLink.href = `mailto:${email}`;
+          contactLink.textContent = email;
+
+          rightsWrap.hidden = false;
+          rightsLink.href = `mailto:${email}`;
+          rightsLink.textContent = email;
+        }
       } catch {
-        // Mantém placeholders se a API estiver indisponível.
+        // Mantém conteúdo estático se a API estiver indisponível.
       }
     </script>
   </body>

@@ -61,10 +61,13 @@ app.get('/api/health', (_req, res) => {
 
 app.get('/api/privacy-meta', (_req, res) => {
   res.json({
+    brandName: config.privacy.brandName,
     controllerName: config.privacy.controllerName,
+    controllerCnpj: config.privacy.controllerCnpj,
     contactEmail: config.privacy.contactEmail,
     retentionNote: config.privacy.retentionNote,
     noticeVersion: config.privacy.noticeVersion,
+    lastUpdated: config.privacy.lastUpdated,
   });
 });
 
