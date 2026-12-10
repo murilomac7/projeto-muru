@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Projeto Muru — Uma rede social que voltou a ser social</title>
+    <meta
+      name="description"
+      content="Uma nova rede social para fazer amigos, conversar e participar de comunidades. Sem anúncios. Faça seu pré-cadastro e sugira o nome da rede."
+    />
+    <meta name="theme-color" content="#12151A" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Projeto Muru — Uma rede social que voltou a ser social" />
+    <meta
+      property="og:description"
+      content="Saudades de quando a internet era sobre pessoas? Entre na lista e ajude a nomear a rede."
+    />
+    <meta property="og:locale" content="pt_BR" />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="Projeto Muru — Uma rede social que voltou a ser social" />
+    <meta
+      name="twitter:description"
+      content="Uma nova rede social sem anúncios e sem feeds feitos para prender sua atenção."
+    />
+    <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#conteudo">Ir para o conteúdo</a>
+    <div class="grain" aria-hidden="true"></div>
+    <div class="orb orb-a" aria-hidden="true"></div>
+    <div class="orb orb-b" aria-hidden="true"></div>
+
+    <div class="shell">
+      <header class="topbar">
+        <p class="stage">Pré-lançamento · lista de espera</p>
+        <a class="privacy-link" href="/privacidade.html">Privacidade</a>
+      </header>
+
+      <main id="conteudo" class="layout">
+        <section class="brand-panel">
+          <p class="eyebrow">em construção</p>
+          <h1 class="wordmark">
+            <span class="wordmark-soft">projeto</span>
+            <span class="wordmark-hard">muru<span class="dot">.</span></span>
+          </h1>
+          <p class="tagline">Uma rede social que voltou a ser social.</p>
+
+          <svg class="constellation" viewBox="0 0 280 160" aria-hidden="true">
+            <g fill="none" stroke="currentColor" stroke-width="1.4">
+              <circle cx="48" cy="78" r="18" />
+              <circle cx="118" cy="42" r="12" />
+              <circle cx="168" cy="96" r="22" />
+              <circle cx="236" cy="58" r="14" />
+              <path d="M66 78 L106 48 M130 50 L148 84 M188 90 L222 64" stroke-linecap="round" />
+            </g>
+            <g fill="currentColor">
+              <circle cx="48" cy="78" r="4" />
+              <circle cx="118" cy="42" r="3.5" />
+              <circle cx="168" cy="96" r="4.5" />
+              <circle cx="236" cy="58" r="3.5" />
+            </g>
+          </svg>
+        </section>
+
+        <section class="copy-panel" aria-labelledby="titulo">
+          <h2 id="titulo" class="headline">
+            Saudades de quando a internet era sobre <em>pessoas</em>?
+          </h2>
+          <p class="lead">
+            Estamos montando uma rede para conversar, fazer amigos e achar comunidades de verdade.
+            Sem anúncios. Sem feed viciado. O nome ainda não é definitivo — você pode sugerir o seu.
+          </p>
+
+          <form id="waitlist-form" class="signup" novalidate>
+            <div class="field">
+              <label for="email">Seu e-mail</label>
+              <input
+                id="email"
+                name="email"
+                type="email"
+                autocomplete="email"
+                inputmode="email"
+                maxlength="254"
+                required
+                placeholder="voce@email.com"
+                aria-describedby="email-hint"
+              />
+              <p id="email-hint" class="hint">Receba o convite quando a rede abrir as portas.</p>
+            </div>
+
+            <div class="field">
+              <label for="name-suggestion">Sugira um nome para a rede</label>
+              <input
+                id="name-suggestion"
+                name="nameSuggestion"
+                type="text"
+                maxlength="80"
+                autocomplete="off"
+                placeholder="Inventa um nome bonito"
+                aria-describedby="name-hint"
+              />
+              <p id="name-hint" class="hint">Opcional. Muru é só o nome de trabalho do projeto.</p>
+            </div>
+
+            <div class="hp" aria-hidden="true">
+              <label for="website">Website</label>
+              <input id="website" name="website" type="text" tabindex="-1" autocomplete="off" />
+            </div>
+
+            <button class="btn" id="submit-btn" type="submit">
+              <span>Quero fazer parte</span>
+              <span class="btn-arrow" aria-hidden="true">→</span>
+            </button>
+
+            <p class="form-note">
+              Usamos seu e-mail só para confirmar o pré-cadastro e avisar sobre o convite.
+              <a href="/privacidade.html">Política de Privacidade</a>
+            </p>
+
+            <div id="form-status" class="status" role="status" aria-live="polite" hidden></div>
+
+            <div id="share-panel" class="share-panel" hidden>
+              <p>Chama alguém? Sem obrigação — só se fizer sentido.</p>
+              <div class="share-actions">
+                <button class="btn btn-ghost" id="share-btn" type="button">Compartilhar</button>
+                <button class="btn btn-ghost" id="copy-btn" type="button">Copiar link</button>
+              </div>
+            </div>
+          </form>
+
+          <ul class="pillars">
+            <li>Pessoas de verdade</li>
+            <li>Comunidades por afinidade</li>
+            <li>Sem anúncios</li>
+          </ul>
+        </section>
+      </main>
+
+      <footer class="site-footer">
+        <p>Projeto Muru · pré-cadastro, não a rede ainda.</p>
+        <p><a href="/privacidade.html">Privacidade</a></p>
+      </footer>
+    </div>
+
+    <script src="/app.js" type="module"></script>
+  </body>
+</html>
