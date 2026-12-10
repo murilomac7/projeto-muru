@@ -9,7 +9,7 @@ Landing de pré-cadastro para a futura rede social. Nesta fase **não há** logi
 - Frontend estático (`public/`)
 - API Node/Express (`server/`)
 - PostgreSQL para persistência da waitlist
-- SMTP Hostinger (`convites@macode.tech`) com fila, retries e templates HTML
+- SMTP Hostinger (`convites@macode.tech`) com fila, retries, limite diário (1000 / safe 900) e templates HTML
 - Fontes Fraunces/Manrope hospedadas localmente (sem Google Fonts)
 
 ## Local

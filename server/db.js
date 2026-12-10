@@ -365,6 +365,30 @@ class MemoryStore {
     return latest;
   }
 
+  async countSentMailsToday() {
+    const start = new Date();
+    start.setUTCHours(0, 0, 0, 0);
+    const startMs = start.getTime();
+    let count = 0;
+    for (const job of this.mailJobs.values()) {
+      if (job.status !== 'sent' || !job.sentAt) continue;
+      if (new Date(job.sentAt).getTime() >= startMs) count += 1;
+    }
+    return count;
+  }
+
+  async deferPendingMailJobs(nextAttemptAt) {
+    let deferred = 0;
+    for (const job of this.mailJobs.values()) {
+      if (job.status !== 'pending') continue;
+      job.nextAttemptAt = nextAttemptAt;
+      job.updatedAt = nowIso();
+      this.mailJobs.set(job.id, job);
+      deferred += 1;
+    }
+    return deferred;
+  }
+
   async runRetentionCleanup({ dryRun = false } = {}) {
     const now = Date.now();
     let deletedPending = 0;
@@ -907,6 +931,28 @@ class PostgresStore {
       [entryId, kind],
     );
     return rows[0]?.created_at || null;
+  }
+
+  async countSentMailsToday() {
+    const { rows } = await this.pool.query(
+      `SELECT COUNT(*)::int AS count
+       FROM mail_outbox
+       WHERE status = 'sent'
+         AND sent_at IS NOT NULL
+         AND sent_at >= date_trunc('day', NOW() AT TIME ZONE 'UTC') AT TIME ZONE 'UTC'`,
+    );
+    return rows[0]?.count || 0;
+  }
+
+  async deferPendingMailJobs(nextAttemptAt) {
+    const { rowCount } = await this.pool.query(
+      `UPDATE mail_outbox
+       SET next_attempt_at = $1,
+           updated_at = NOW()
+       WHERE status = 'pending'`,
+      [nextAttemptAt],
+    );
+    return rowCount || 0;
   }
 
   async invalidateTokens(entryId, purpose) {

@@ -67,6 +67,8 @@ export const config = {
     maxInvitePerWindow: Number(process.env.MAIL_MAX_INVITE_PER_WINDOW) || 1,
     maxGenericPerWindow: Number(process.env.MAIL_MAX_GENERIC_PER_WINDOW) || 5,
     minResendIntervalMs: Number(process.env.MAIL_MIN_RESEND_INTERVAL_MS) || 2 * 60 * 1000,
+    dailyLimit: Number(process.env.SMTP_DAILY_LIMIT) || 1000,
+    dailySafeLimit: Number(process.env.SMTP_DAILY_SAFE_LIMIT) || 900,
   },
   privacy: {
     brandName: process.env.PRIVACY_BRAND_NAME || 'MACODE',

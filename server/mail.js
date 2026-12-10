@@ -55,6 +55,31 @@ function backoffMs(attempt) {
   return capped + jitter;
 }
 
+function nextUtcMidnightIso() {
+  const next = new Date();
+  next.setUTCDate(next.getUTCDate() + 1);
+  next.setUTCHours(0, 0, 0, 0);
+  return next.toISOString();
+}
+
+export async function getDailyMailQuota(store = storeRef) {
+  const sentToday = store?.countSentMailsToday ? await store.countSentMailsToday() : 0;
+  const dailyLimit = config.mail.dailyLimit;
+  const dailySafeLimit = Math.min(config.mail.dailySafeLimit, dailyLimit);
+  const remainingSafe = Math.max(0, dailySafeLimit - sentToday);
+  const remainingHard = Math.max(0, dailyLimit - sentToday);
+  return {
+    sentToday,
+    dailyLimit,
+    dailySafeLimit,
+    remainingSafe,
+    remainingHard,
+    paused: remainingSafe <= 0,
+    hardStopped: remainingHard <= 0,
+    resumesAt: remainingSafe <= 0 ? nextUtcMidnightIso() : null,
+  };
+}
+
 function logMailEvent(event, details = {}) {
   const safe = { ...details };
   delete safe.to;
@@ -229,7 +254,24 @@ export async function processMailQueue({ limit = config.mail.batchSize, preferId
   let processed = 0;
 
   try {
-    if (preferId) {
+    const quota = await getDailyMailQuota(storeRef);
+    if (quota.paused) {
+      const deferred = storeRef?.deferPendingMailJobs
+        ? await storeRef.deferPendingMailJobs(quota.resumesAt)
+        : 0;
+      logMailEvent('daily_limit_pause', {
+        sentToday: quota.sentToday,
+        dailySafeLimit: quota.dailySafeLimit,
+        dailyLimit: quota.dailyLimit,
+        resumesAt: quota.resumesAt,
+        deferred,
+      });
+      return { processed: 0, deferred: true, quota };
+    }
+
+    let budget = Math.min(limit, quota.remainingSafe);
+
+    if (preferId && budget > 0) {
       const preferred = storeRef?.getMailJob
         ? await storeRef.getMailJob(preferId)
         : memoryJobs.get(preferId);
@@ -239,19 +281,27 @@ export async function processMailQueue({ limit = config.mail.batchSize, preferId
         await updateJob(preferred);
         await processOneJob(preferred);
         processed += 1;
+        budget -= 1;
       }
     }
 
-    const remaining = Math.max(0, limit - processed);
-    if (remaining === 0) return { processed };
+    if (budget <= 0) return { processed, quota };
 
-    const jobs = await claimPendingJobs(remaining);
+    const jobs = await claimPendingJobs(budget);
     for (const job of jobs) {
+      const liveQuota = await getDailyMailQuota(storeRef);
+      if (liveQuota.paused || liveQuota.hardStopped) {
+        job.status = 'pending';
+        job.nextAttemptAt = liveQuota.resumesAt || nextUtcMidnightIso();
+        job.updatedAt = nowIso();
+        await updateJob(job);
+        break;
+      }
       await processOneJob(job);
       processed += 1;
     }
 
-    return { processed };
+    return { processed, quota: await getDailyMailQuota(storeRef) };
   } finally {
     processing = false;
   }
@@ -273,6 +323,8 @@ export function startMailWorker(store) {
   logMailEvent('worker_started', {
     intervalMs: config.mail.workerIntervalMs,
     smtp: smtpConfigured(),
+    dailySafeLimit: config.mail.dailySafeLimit,
+    dailyLimit: config.mail.dailyLimit,
   });
   return {
     stop() {

@@ -4,7 +4,7 @@ import express from 'express';
 import helmet from 'helmet';
 import { assertProductionReady, config, smtpConfigured } from './config.js';
 import { createStore, isValidEmail, normalizeEmail } from './db.js';
-import { processMailQueue, startMailWorker } from './mail.js';
+import { getDailyMailQuota, processMailQueue, startMailWorker } from './mail.js';
 import { startRetentionScheduler } from './retention.js';
 import {
   createCancelPeekHandler,
@@ -60,12 +60,21 @@ if (config.corsOrigin) {
   });
 }
 
-app.get('/api/health', (_req, res) => {
+app.get('/api/health', async (_req, res) => {
+  const mailQuota = await getDailyMailQuota(store).catch(() => null);
   res.json({
     ok: true,
     service: 'projeto-muru-waitlist',
     waitlistEnabled: config.waitlistEnabled,
     smtpConfigured: smtpConfigured(),
+    mailQuota: mailQuota
+      ? {
+          sentToday: mailQuota.sentToday,
+          dailySafeLimit: mailQuota.dailySafeLimit,
+          dailyLimit: mailQuota.dailyLimit,
+          paused: mailQuota.paused,
+        }
+      : null,
   });
 });
 
