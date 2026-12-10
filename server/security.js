@@ -91,8 +91,10 @@ export async function verifyTurnstileToken({ token, ip }) {
     }
 
     const expectedHostnames = config.turnstile.expectedHostnames;
-    if (expectedHostnames.length && data.hostname && !expectedHostnames.includes(data.hostname)) {
-      return { ok: false, reason: 'turnstile_hostname' };
+    if (expectedHostnames.length) {
+      if (!data.hostname || !expectedHostnames.includes(data.hostname)) {
+        return { ok: false, reason: 'turnstile_hostname' };
+      }
     }
 
     return { ok: true, hostname: data.hostname || null };
