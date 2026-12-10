@@ -6,16 +6,22 @@
     <title>Projeto Muru — Uma nova rede social está chegando</title>
     <meta
       name="description"
-      content="Uma rede social pra fazer amigos, trocar ideias e encontrar sua turma. Sem anúncios, com feed cronológico. Deixe seu e-mail para receber um convite."
+      content="Estamos criando um lugar na internet pra conhecer gente, fazer amigos e encontrar conversas que você vai querer continuar. Sem anúncios. Deixe seu e-mail para receber um convite."
     />
-    <meta name="theme-color" content="#6943A5" />
+    <meta name="theme-color" content="#E65BAA" />
     <meta property="og:type" content="website" />
     <meta property="og:title" content="E se a internet voltasse a ser divertida?" />
-    <meta property="og:description" content="Uma nova rede social está nascendo. Faça parte desde o começo." />
+    <meta
+      property="og:description"
+      content="Um lugar pra conhecer gente, fazer amigos e continuar boas conversas. Sem anúncios."
+    />
     <meta property="og:locale" content="pt_BR" />
     <meta name="twitter:card" content="summary" />
     <meta name="twitter:title" content="E se a internet voltasse a ser divertida?" />
-    <meta name="twitter:description" content="Uma nova rede social está nascendo. Faça parte desde o começo." />
+    <meta
+      name="twitter:description"
+      content="Um lugar pra conhecer gente, fazer amigos e continuar boas conversas. Sem anúncios."
+    />
     <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="/assets/fonts.css" />
     <link rel="stylesheet" href="/styles.css" />
@@ -26,26 +32,33 @@
     <div class="frame">
       <header class="topbar">
         <a class="brand" href="/" aria-label="Projeto Muru — início">projeto muru<span>.</span></a>
-        <p class="stage">Em construção</p>
+        <p class="stage">em construção</p>
       </header>
 
       <main id="conteudo" class="invite">
-        <svg class="chat-mark" viewBox="0 0 72 52" aria-hidden="true" focusable="false">
-          <g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M8 10h32a8 8 0 0 1 8 8v10a8 8 0 0 1-8 8H24l-10 10v-10H8a8 8 0 0 1-8-8V18a8 8 0 0 1 8-8z" transform="translate(4 2)" />
-            <path d="M28 4h28a8 8 0 0 1 8 8v8a8 8 0 0 1-8 8h-4v8l-10-8" opacity="0.55" />
-          </g>
-        </svg>
+        <div class="hero-mark">
+          <p class="wordmark" aria-label="muru.">muru<span>.</span></p>
+          <svg class="chat-mark" viewBox="0 0 72 52" aria-hidden="true" focusable="false">
+            <g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <path
+                d="M8 10h32a8 8 0 0 1 8 8v10a8 8 0 0 1-8 8H24l-10 10v-10H8a8 8 0 0 1-8-8V18a8 8 0 0 1 8-8z"
+                transform="translate(4 2)"
+              />
+              <path d="M28 4h28a8 8 0 0 1 8 8v8a8 8 0 0 1-8 8h-4v8l-10-8" opacity="0.55" />
+            </g>
+          </svg>
+        </div>
 
         <h1 id="titulo">E se a internet voltasse a ser divertida?</h1>
 
         <p class="lead">
-          Estamos criando uma rede social pra fazer amigos, trocar ideias e encontrar gente que gosta
-          das mesmas coisas que você. Sabe aquelas conversas que começam do nada e duram horas? É por aí.
+          Estamos criando um lugar na internet pra conhecer gente, fazer amigos e encontrar conversas
+          que você vai querer continuar.
         </p>
         <p class="lead-soft">
-          Sem anúncios. Você escolhe o que acompanha, e as publicações aparecem em ordem cronológica.
+          Sem anúncios. Sem algoritmo empurrando conteúdo. Só pessoas, ideias e comunidades.
         </p>
+        <p class="manifesto">Menos algoritmo. Mais gente.</p>
 
         <form id="waitlist-form" class="signup" novalidate>
           <div class="field">
@@ -60,13 +73,13 @@
               required
               placeholder="voce@email.com"
             />
-            <p class="hint">Deixe seu e-mail. Quando chegar a hora de entrar, a gente te avisa.</p>
+            <p class="hint">Deixa seu e-mail. Quando a porta abrir, a gente te chama.</p>
           </div>
 
           <details class="extra-details" id="name-details">
-            <summary>+ Tem uma ideia de nome para essa rede? (opcional)</summary>
+            <summary>+ Tem uma ideia melhor de nome? A gente aceita palpites.</summary>
             <div class="field extra-field">
-              <label class="sr-only" for="name-suggestion">Tem uma ideia de nome para essa rede?</label>
+              <label class="sr-only" for="name-suggestion">Sugestão de nome</label>
               <input
                 id="name-suggestion"
                 name="nameSuggestion"
@@ -88,9 +101,9 @@
           </details>
 
           <details class="extra-details" id="wish-details">
-            <summary>+ Quer deixar uma sugestão? (opcional)</summary>
+            <summary>+ Quer deixar uma ideia, sugestão ou desejo pra rede?</summary>
             <div class="field extra-field">
-              <label class="sr-only" for="wish-suggestion">Quer deixar uma sugestão?</label>
+              <label class="sr-only" for="wish-suggestion">Sugestão para a rede</label>
               <textarea
                 id="wish-suggestion"
                 name="wishSuggestion"
@@ -114,14 +127,16 @@
             <input id="consent-waitlist" name="consentWaitlist" type="checkbox" required />
             <span>
               Quero entrar na lista de espera e autorizo o uso do meu e-mail para confirmar minha
-              inscrição e receber meu convite. Li a
+              inscrição e enviar meu convite, conforme a
               <a href="/privacidade">Política de Privacidade</a>.
             </span>
           </label>
 
           <label class="check">
             <input id="consent-updates" name="consentUpdates" type="checkbox" />
-            <span>Também quero receber novidades sobre o Projeto Muru enquanto ele está sendo construído.</span>
+            <span>
+              Também quero acompanhar as novidades do Projeto Muru enquanto ele está sendo construído.
+            </span>
           </label>
 
           <div class="hp" aria-hidden="true">
@@ -151,14 +166,13 @@
 
       <footer class="site-footer">
         <a class="footer-mark" href="/">muru<span>.</span></a>
-        <p class="footer-tagline">Feito para aproximar pessoas.</p>
+        <p class="footer-tagline">Projeto Muru</p>
         <hr class="footer-rule" />
-        <p class="footer-credit">Um projeto da <strong>MACODE.</strong></p>
+        <p class="footer-credit">Uma iniciativa da <strong>MACODE</strong>.</p>
         <nav class="footer-links" aria-label="Rodapé">
           <a href="/privacidade">Privacidade</a>
           <a href="/privacidade#contato">Contato</a>
         </nav>
-        <p class="footer-copy">© 2026 Muru</p>
       </footer>
     </div>
 
