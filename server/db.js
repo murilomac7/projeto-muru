@@ -13,6 +13,7 @@ const { Pool } = pg;
  * @property {string} emailNormalized
  * @property {WaitlistStatus} status
  * @property {string|null} nameSuggestion
+ * @property {string|null} wishSuggestion
  * @property {string} privacyNoticeVersion
  * @property {string} createdAt
  * @property {string|null} confirmedAt
@@ -60,6 +61,7 @@ function mapRow(row) {
     emailNormalized: row.email_normalized,
     status: row.status,
     nameSuggestion: row.name_suggestion,
+    wishSuggestion: row.wish_suggestion ?? null,
     privacyNoticeVersion: row.privacy_notice_version,
     createdAt: row.created_at,
     confirmedAt: row.confirmed_at,
@@ -92,7 +94,7 @@ class MemoryStore {
     return this.byId.get(id) || null;
   }
 
-  async upsertPending({ email, emailNormalized, nameSuggestion, privacyNoticeVersion }) {
+  async upsertPending({ email, emailNormalized, nameSuggestion, wishSuggestion, privacyNoticeVersion }) {
     const existing = await this.findByNormalizedEmail(emailNormalized);
     const stamp = nowIso();
 
@@ -101,6 +103,7 @@ class MemoryStore {
         existing.status = 'pending';
         existing.email = email;
         existing.nameSuggestion = nameSuggestion || existing.nameSuggestion;
+        existing.wishSuggestion = wishSuggestion || existing.wishSuggestion;
         existing.privacyNoticeVersion = privacyNoticeVersion;
         existing.confirmedAt = null;
         existing.unsubscribedAt = null;
@@ -108,10 +111,16 @@ class MemoryStore {
         return { entry: existing, created: true, reopened: true };
       }
 
+      let changed = false;
       if (nameSuggestion && !existing.nameSuggestion) {
         existing.nameSuggestion = nameSuggestion;
-        existing.updatedAt = stamp;
+        changed = true;
       }
+      if (wishSuggestion && !existing.wishSuggestion) {
+        existing.wishSuggestion = wishSuggestion;
+        changed = true;
+      }
+      if (changed) existing.updatedAt = stamp;
 
       return { entry: existing, created: false, reopened: false };
     }
@@ -122,6 +131,7 @@ class MemoryStore {
       emailNormalized,
       status: 'pending',
       nameSuggestion: nameSuggestion || null,
+      wishSuggestion: wishSuggestion || null,
       privacyNoticeVersion,
       createdAt: stamp,
       confirmedAt: null,
@@ -217,6 +227,7 @@ class PostgresStore {
         email_normalized TEXT NOT NULL UNIQUE,
         status TEXT NOT NULL CHECK (status IN ('pending', 'confirmed', 'invited', 'unsubscribed')),
         name_suggestion TEXT,
+        wish_suggestion TEXT,
         privacy_notice_version TEXT NOT NULL,
         created_at TIMESTAMPTZ NOT NULL,
         confirmed_at TIMESTAMPTZ,
@@ -238,6 +249,11 @@ class PostgresStore {
       CREATE INDEX IF NOT EXISTS waitlist_tokens_hash_idx ON waitlist_tokens (token_hash, purpose);
       CREATE INDEX IF NOT EXISTS waitlist_tokens_entry_idx ON waitlist_tokens (entry_id, purpose);
     `);
+
+    await this.pool.query(`
+      ALTER TABLE waitlist_entries
+      ADD COLUMN IF NOT EXISTS wish_suggestion TEXT;
+    `);
   }
 
   async findByNormalizedEmail(emailNormalized) {
@@ -253,7 +269,7 @@ class PostgresStore {
     return mapRow(rows[0]);
   }
 
-  async upsertPending({ email, emailNormalized, nameSuggestion, privacyNoticeVersion }) {
+  async upsertPending({ email, emailNormalized, nameSuggestion, wishSuggestion, privacyNoticeVersion }) {
     const client = await this.pool.connect();
     try {
       await client.query('BEGIN');
@@ -271,25 +287,35 @@ class PostgresStore {
              SET status = 'pending',
                  email = $2,
                  name_suggestion = COALESCE($3, name_suggestion),
-                 privacy_notice_version = $4,
+                 wish_suggestion = COALESCE($4, wish_suggestion),
+                 privacy_notice_version = $5,
                  confirmed_at = NULL,
                  unsubscribed_at = NULL,
-                 updated_at = $5
+                 updated_at = $6
              WHERE id = $1
              RETURNING *`,
-            [existing.id, email, nameSuggestion, privacyNoticeVersion, stamp],
+            [existing.id, email, nameSuggestion, wishSuggestion, privacyNoticeVersion, stamp],
           );
           await client.query('COMMIT');
           return { entry: mapRow(rows[0]), created: true, reopened: true };
         }
 
-        if (nameSuggestion && !existing.nameSuggestion) {
+        const shouldSetName = Boolean(nameSuggestion && !existing.nameSuggestion);
+        const shouldSetWish = Boolean(wishSuggestion && !existing.wishSuggestion);
+        if (shouldSetName || shouldSetWish) {
           const { rows } = await client.query(
             `UPDATE waitlist_entries
-             SET name_suggestion = $2, updated_at = $3
+             SET name_suggestion = CASE WHEN $2::text IS NOT NULL AND name_suggestion IS NULL THEN $2 ELSE name_suggestion END,
+                 wish_suggestion = CASE WHEN $3::text IS NOT NULL AND wish_suggestion IS NULL THEN $3 ELSE wish_suggestion END,
+                 updated_at = $4
              WHERE id = $1
              RETURNING *`,
-            [existing.id, nameSuggestion, stamp],
+            [
+              existing.id,
+              shouldSetName ? nameSuggestion : null,
+              shouldSetWish ? wishSuggestion : null,
+              stamp,
+            ],
           );
           await client.query('COMMIT');
           return { entry: mapRow(rows[0]), created: false, reopened: false };
@@ -302,11 +328,11 @@ class PostgresStore {
       const id = newId();
       const { rows } = await client.query(
         `INSERT INTO waitlist_entries (
-           id, email, email_normalized, status, name_suggestion,
+           id, email, email_normalized, status, name_suggestion, wish_suggestion,
            privacy_notice_version, created_at, confirmed_at, invited_at, unsubscribed_at, updated_at
-         ) VALUES ($1,$2,$3,'pending',$4,$5,$6,NULL,NULL,NULL,$6)
+         ) VALUES ($1,$2,$3,'pending',$4,$5,$6,$7,NULL,NULL,NULL,$7)
          RETURNING *`,
-        [id, email, emailNormalized, nameSuggestion, privacyNoticeVersion, stamp],
+        [id, email, emailNormalized, nameSuggestion, wishSuggestion, privacyNoticeVersion, stamp],
       );
       await client.query('COMMIT');
       return { entry: mapRow(rows[0]), created: true, reopened: false };

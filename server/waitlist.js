@@ -22,6 +22,15 @@ function sanitizeNameSuggestion(value) {
   return cleaned;
 }
 
+function sanitizeWishSuggestion(value) {
+  if (value === undefined || value === null || value === '') return null;
+  if (typeof value !== 'string') return null;
+  const cleaned = value.replace(/\r\n/g, '\n').trim();
+  if (!cleaned) return null;
+  if (cleaned.length > 1000) return null;
+  return cleaned;
+}
+
 function genericAccepted() {
   return {
     status: 'accepted',
@@ -78,6 +87,7 @@ export function createWaitlistRouter(store) {
       const emailRaw = req.body?.email;
       const honeypot = req.body?.website;
       const nameSuggestion = sanitizeNameSuggestion(req.body?.nameSuggestion);
+      const wishSuggestion = sanitizeWishSuggestion(req.body?.wishSuggestion);
 
       // Honeypot: bots preenchem; humanos não veem.
       if (honeypot) {
@@ -88,6 +98,13 @@ export function createWaitlistRouter(store) {
         return res.status(400).json({
           error: 'invalid_name',
           message: 'Sua ideia precisa ter até 80 caracteres.',
+        });
+      }
+
+      if (wishSuggestion === null && req.body?.wishSuggestion) {
+        return res.status(400).json({
+          error: 'invalid_wish',
+          message: 'Sua sugestão precisa ter até 1000 caracteres.',
         });
       }
 
@@ -105,6 +122,7 @@ export function createWaitlistRouter(store) {
         email,
         emailNormalized,
         nameSuggestion,
+        wishSuggestion,
         privacyNoticeVersion: config.privacy.noticeVersion,
       });
 

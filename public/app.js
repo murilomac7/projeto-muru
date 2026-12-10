@@ -3,6 +3,7 @@ import { wireShareButtons } from './share.js';
 const form = document.getElementById('waitlist-form');
 const emailInput = document.getElementById('email');
 const nameInput = document.getElementById('name-suggestion');
+const wishInput = document.getElementById('wish-suggestion');
 const websiteInput = document.getElementById('website');
 const submitBtn = document.getElementById('submit-btn');
 const statusEl = document.getElementById('form-status');
@@ -11,6 +12,7 @@ const sharePanel = document.getElementById('share-panel');
 const MESSAGES = {
   invalidEmail: 'Confira se o e-mail está escrito certinho.',
   invalidName: 'Sua ideia precisa ter até 80 caracteres.',
+  invalidWish: 'Sua sugestão precisa ter até 1000 caracteres.',
   sending: 'Enviando...',
   accepted:
     'Dá uma olhada no seu e-mail. Se a inscrição precisar de confirmação, as instruções vão chegar por lá.',
@@ -47,9 +49,11 @@ form?.addEventListener('submit', async (event) => {
   clearStatus();
   emailInput.setAttribute('aria-invalid', 'false');
   nameInput.setAttribute('aria-invalid', 'false');
+  wishInput.setAttribute('aria-invalid', 'false');
 
   const email = emailInput.value.trim();
   const nameSuggestion = nameInput.value.trim();
+  const wishSuggestion = wishInput.value.trim();
 
   if (!isValidEmail(email)) {
     emailInput.setAttribute('aria-invalid', 'true');
@@ -62,6 +66,13 @@ form?.addEventListener('submit', async (event) => {
     nameInput.setAttribute('aria-invalid', 'true');
     setStatus('error', MESSAGES.invalidName);
     nameInput.focus();
+    return;
+  }
+
+  if (wishSuggestion.length > 1000) {
+    wishInput.setAttribute('aria-invalid', 'true');
+    setStatus('error', MESSAGES.invalidWish);
+    wishInput.focus();
     return;
   }
 
@@ -78,6 +89,7 @@ form?.addEventListener('submit', async (event) => {
       body: JSON.stringify({
         email,
         nameSuggestion: nameSuggestion || undefined,
+        wishSuggestion: wishSuggestion || undefined,
         website: websiteInput?.value || '',
       }),
     });
@@ -99,6 +111,9 @@ form?.addEventListener('submit', async (event) => {
       if (payload?.error === 'invalid_name') {
         nameInput.setAttribute('aria-invalid', 'true');
         nameInput.focus();
+      } else if (payload?.error === 'invalid_wish') {
+        wishInput.setAttribute('aria-invalid', 'true');
+        wishInput.focus();
       } else {
         emailInput.setAttribute('aria-invalid', 'true');
         emailInput.focus();

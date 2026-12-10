@@ -67,9 +67,9 @@
             />
           </div>
 
-          <details class="name-details">
+          <details class="extra-details">
             <summary>+ Tem uma ideia de nome? (opcional)</summary>
-            <div class="field name-field">
+            <div class="field extra-field">
               <label class="sr-only" for="name-suggestion">Tem uma ideia de nome? (opcional)</label>
               <input
                 id="name-suggestion"
@@ -82,6 +82,26 @@
               />
               <p id="name-hint" class="hint">
                 Por enquanto, estamos chamando o projeto de Muru. Vai que você tem uma ideia melhor?
+              </p>
+            </div>
+          </details>
+
+          <details class="extra-details">
+            <summary>+ Quer deixar uma sugestão? (opcional)</summary>
+            <div class="field extra-field">
+              <label class="sr-only" for="wish-suggestion">Quer deixar uma sugestão? (opcional)</label>
+              <textarea
+                id="wish-suggestion"
+                name="wishSuggestion"
+                maxlength="1000"
+                rows="4"
+                autocomplete="off"
+                placeholder="Ex.: quero algo bem nostálgico, reinventado, um jogo, comunidades, scrapbooks…"
+                aria-describedby="wish-hint"
+              ></textarea>
+              <p id="wish-hint" class="hint">
+                Conta o que você gostaria de ver por aqui. Pode ser livre: o clima da rede, uma
+                funcionalidade, um jogo, o que fizer falta.
               </p>
             </div>
           </details>
