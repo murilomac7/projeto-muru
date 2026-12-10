@@ -56,6 +56,7 @@ app.use(
         'style-src': ["'self'"],
         'font-src': ["'self'", 'data:'],
         'img-src': ["'self'", 'data:'],
+        'media-src': ["'self'"],
         'connect-src': ["'self'", ...turnstileOrigins],
         'frame-src': turnstileOrigins.length ? turnstileOrigins : ["'none'"],
         'frame-ancestors': ["'none'"],

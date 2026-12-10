@@ -1,4 +1,5 @@
 import { wireShareButtons } from './share.js';
+import { initY2kPlayer } from './player.js';
 
 const form = document.getElementById('waitlist-form');
 const emailInput = document.getElementById('email');
@@ -264,3 +265,4 @@ form?.addEventListener('submit', async (event) => {
 
 syncOptionalConsents();
 setupTurnstile();
+initY2kPlayer(document);

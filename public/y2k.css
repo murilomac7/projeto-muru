@@ -1,0 +1,369 @@
+/* Y2K / anos 2000 — exclusivo da landing e atribuições */
+
+.page-y2k {
+  --brand: #ff2f9f;
+  --brand-hover: #e6007e;
+  --brand-soft: #ffd0ea;
+  --ink: #2a1020;
+  --muted: #7a4a66;
+  --line: #f3b7d8;
+  --field-border: #f0a0cb;
+  --surface: rgba(255, 255, 255, 0.86);
+  --ok-bg: #ffe6f4;
+  --focus: 0 0 0 3px rgba(255, 47, 159, 0.35);
+  --shadow-btn: 0 10px 0 #c4006d, 0 18px 28px rgba(180, 0, 100, 0.28);
+}
+
+.page-y2k body,
+body.page-y2k {
+  background-color: #ffc1e0;
+  background-image: url('/assets/y2k/bg-pink.jpg');
+  background-size: cover;
+  background-position: center;
+  background-attachment: fixed;
+  min-height: 100vh;
+}
+
+.page-y2k .frame {
+  position: relative;
+  z-index: 2;
+  width: min(100% - 1.5rem, 42rem);
+  padding-top: 1rem;
+}
+
+.page-y2k .topbar {
+  margin-bottom: 1.25rem;
+  align-items: center;
+}
+
+.page-y2k .brand-logo {
+  display: block;
+  height: clamp(2.4rem, 8vw, 3.2rem);
+  width: auto;
+  filter: drop-shadow(0 4px 0 rgba(255, 255, 255, 0.85)) drop-shadow(0 6px 10px rgba(180, 0, 110, 0.25));
+}
+
+.btn-construction {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.45rem 0.9rem;
+  border: 2px solid #ff2f9f;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #ffffff 0%, #ffe6f4 55%, #ffc8e6 100%);
+  color: #e6007e;
+  font-size: 0.86rem;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  text-decoration: none;
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.95),
+    inset 0 -3px 6px rgba(230, 0, 126, 0.12),
+    0 6px 14px rgba(200, 0, 110, 0.18);
+}
+
+.btn-construction:hover {
+  color: #c4006d;
+  transform: translateY(-1px);
+}
+
+.btn-construction svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+.page-y2k .invite {
+  position: relative;
+}
+
+.kitten-float {
+  width: clamp(7.5rem, 28vw, 11rem);
+  height: auto;
+  margin: 0 auto 0.35rem;
+  display: block;
+  filter: drop-shadow(0 10px 16px rgba(160, 40, 100, 0.28));
+  animation: kitten-bob 3.6s ease-in-out infinite;
+  image-rendering: auto;
+}
+
+.page-y2k .hero-logo {
+  width: min(100%, 16rem);
+  height: auto;
+  margin: 0.2rem auto 1rem;
+  display: block;
+  filter: drop-shadow(0 3px 0 #fff) drop-shadow(0 10px 18px rgba(200, 0, 120, 0.3));
+}
+
+.page-y2k .invite h1 {
+  text-shadow: 0 2px 0 rgba(255, 255, 255, 0.75);
+}
+
+.page-y2k .manifesto {
+  background: linear-gradient(180deg, #fff 0%, #ffd6ec 100%);
+  border: 2px solid #ff2f9f;
+  color: #e6007e;
+  box-shadow: 0 4px 0 #ff8fc8;
+}
+
+.page-y2k .signup {
+  padding: 1.1rem;
+  border: 2px solid rgba(255, 255, 255, 0.75);
+  border-radius: 22px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.92), rgba(255, 230, 245, 0.88));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    0 12px 30px rgba(180, 40, 110, 0.18);
+  backdrop-filter: blur(6px);
+}
+
+.page-y2k .btn {
+  border-radius: 999px;
+  background: linear-gradient(180deg, #ff79c4 0%, #ff2f9f 42%, #e6007e 100%);
+  border: 2px solid #fff;
+  box-shadow:
+    inset 0 3px 0 rgba(255, 255, 255, 0.55),
+    inset 0 -5px 10px rgba(140, 0, 80, 0.28),
+    0 8px 0 #b30062,
+    0 14px 24px rgba(180, 0, 100, 0.28);
+  text-shadow: 0 1px 0 rgba(140, 0, 80, 0.35);
+}
+
+.page-y2k .btn:hover:not(:disabled) {
+  background: linear-gradient(180deg, #ff8fce 0%, #ff3aa8 45%, #d40074 100%);
+  box-shadow:
+    inset 0 3px 0 rgba(255, 255, 255, 0.6),
+    inset 0 -5px 10px rgba(140, 0, 80, 0.3),
+    0 9px 0 #9c0056,
+    0 16px 26px rgba(180, 0, 100, 0.32);
+}
+
+.page-y2k .btn:active:not(:disabled) {
+  transform: translateY(3px);
+  box-shadow:
+    inset 0 3px 0 rgba(255, 255, 255, 0.45),
+    inset 0 -3px 8px rgba(140, 0, 80, 0.35),
+    0 4px 0 #9c0056,
+    0 8px 16px rgba(180, 0, 100, 0.25);
+}
+
+.page-y2k .btn-ghost {
+  border-radius: 999px;
+  border: 2px solid #ff2f9f;
+  background: linear-gradient(180deg, #fff, #ffe6f4);
+  box-shadow: inset 0 2px 0 #fff, 0 4px 0 #ff9fd0;
+}
+
+.y2k-decor {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  overflow: hidden;
+}
+
+.y2k-decor img,
+.y2k-decor .icon-chip {
+  position: absolute;
+  user-select: none;
+}
+
+.y2k-decor .sticker {
+  width: clamp(3.2rem, 9vw, 5.5rem);
+  height: auto;
+  opacity: 0.92;
+  filter: drop-shadow(0 6px 8px rgba(80, 0, 50, 0.18));
+  animation: float-soft 5s ease-in-out infinite;
+}
+
+.y2k-decor .sticker.s2 { animation-duration: 6.2s; animation-delay: -1s; }
+.y2k-decor .sticker.s3 { animation-duration: 4.4s; animation-delay: -2s; }
+.y2k-decor .sticker.s4 { animation-duration: 7s; animation-delay: -0.5s; }
+
+.icon-chip {
+  display: grid;
+  place-items: center;
+  width: 2.4rem;
+  height: 2.4rem;
+  border-radius: 999px;
+  color: #fff;
+  background: linear-gradient(180deg, #ff8fce, #ff2f9f);
+  border: 2px solid #fff;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.55), 0 6px 12px rgba(180, 0, 100, 0.25);
+}
+
+.icon-chip svg {
+  width: 1.15rem;
+  height: 1.15rem;
+}
+
+.y2k-player {
+  position: fixed;
+  right: 1rem;
+  bottom: 1rem;
+  z-index: 20;
+  width: min(calc(100vw - 2rem), 17.5rem);
+  padding: 0.75rem;
+  border-radius: 1.35rem;
+  border: 2px solid rgba(255, 255, 255, 0.9);
+  background: linear-gradient(180deg, #ffe9f5 0%, #f7c3e2 48%, #e8a0cc 100%);
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.85),
+    inset 0 -6px 12px rgba(160, 40, 100, 0.16),
+    0 14px 28px rgba(140, 20, 80, 0.28);
+  pointer-events: auto;
+}
+
+.y2k-player-screen {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 2rem;
+  margin-bottom: 0.65rem;
+  padding: 0.4rem 0.65rem;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #ffd3ea, #ffb3db);
+  box-shadow: inset 0 2px 5px rgba(120, 0, 70, 0.18), inset 0 -1px 0 rgba(255, 255, 255, 0.5);
+  color: #6b1848;
+  font-size: 0.72rem;
+  font-weight: 700;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.y2k-player-screen svg {
+  width: 0.9rem;
+  height: 0.9rem;
+  flex: 0 0 auto;
+}
+
+.y2k-player-row {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.bubble-btn {
+  width: 2.35rem;
+  height: 2.35rem;
+  border: 2px solid #fff;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  color: #2a1020;
+  background: linear-gradient(180deg, #ffffff 0%, #ffd7ec 55%, #ff9fd0 100%);
+  box-shadow:
+    inset 0 3px 0 rgba(255, 255, 255, 0.85),
+    inset 0 -4px 8px rgba(180, 0, 100, 0.18),
+    0 5px 10px rgba(150, 20, 90, 0.22);
+}
+
+.bubble-btn.is-active,
+.bubble-btn[data-play].is-active {
+  background: linear-gradient(180deg, #ff9fd0 0%, #ff2f9f 55%, #d40074 100%);
+  color: #fff;
+}
+
+.bubble-btn svg {
+  width: 0.95rem;
+  height: 0.95rem;
+}
+
+.y2k-eq {
+  flex: 1;
+  display: flex;
+  align-items: flex-end;
+  gap: 3px;
+  height: 2.2rem;
+  padding: 0.3rem;
+  border-radius: 0.65rem;
+  background: linear-gradient(180deg, #5a1a3a, #3a0f26);
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.35);
+}
+
+.y2k-eq span {
+  flex: 1;
+  border-radius: 2px 2px 0 0;
+  background: linear-gradient(180deg, #ff8fce, #ff2f9f);
+  min-height: 18%;
+  transition: height 0.12s linear;
+}
+
+.y2k-player-note {
+  margin: 0.45rem 0 0;
+  font-size: 0.68rem;
+  color: #7a3a5c;
+  line-height: 1.3;
+}
+
+.page-y2k .site-footer {
+  background: rgba(255, 255, 255, 0.55);
+  border: 2px solid rgba(255, 255, 255, 0.8);
+  border-radius: 1.2rem;
+  margin-top: 2.5rem;
+  padding: 1rem;
+  backdrop-filter: blur(4px);
+}
+
+.page-y2k .footer-mark {
+  display: none;
+}
+
+.attr-grid {
+  display: grid;
+  gap: 1rem;
+}
+
+.attr-card {
+  padding: 1rem;
+  border-radius: 1rem;
+  border: 2px solid #ffb3db;
+  background: rgba(255, 255, 255, 0.88);
+}
+
+.attr-card img {
+  width: 100%;
+  border-radius: 0.75rem;
+  margin-bottom: 0.75rem;
+  background: #1a1020;
+}
+
+.attr-card h2 {
+  margin: 0 0 0.35rem;
+  font-size: 1rem;
+}
+
+@keyframes kitten-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-7px);
+  }
+}
+
+@media (max-width: 720px) {
+  .y2k-decor .hide-mobile {
+    display: none;
+  }
+
+  .y2k-player {
+    left: 1rem;
+    right: 1rem;
+    width: auto;
+    bottom: 0.75rem;
+  }
+
+  .page-y2k .frame {
+    padding-bottom: 8.5rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kitten-float,
+  .y2k-decor .sticker {
+    animation: none !important;
+  }
+}

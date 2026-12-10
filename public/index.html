@@ -8,7 +8,7 @@
       name="description"
       content="Estamos criando um lugar na internet pra conhecer gente, fazer amigos e encontrar conversas que você vai querer continuar. Sem anúncios. Deixe seu e-mail para receber um convite."
     />
-    <meta name="theme-color" content="#E65BAA" />
+    <meta name="theme-color" content="#FF2F9F" />
     <meta property="og:type" content="website" />
     <meta property="og:title" content="E se a internet voltasse a ser divertida?" />
     <meta
@@ -25,29 +25,42 @@
     <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="/assets/fonts.css" />
     <link rel="stylesheet" href="/styles.css" />
+    <link rel="stylesheet" href="/y2k.css" />
   </head>
-  <body>
+  <body class="page-y2k">
     <a class="skip-link" href="#conteudo">Ir para o conteúdo</a>
+
+    <div class="y2k-decor" aria-hidden="true">
+      <img class="sticker s1" src="/assets/y2k/crops/deco-star.png" alt="" style="top: 6%; left: 4%" />
+      <img class="sticker s2 hide-mobile" src="/assets/y2k/crops/deco-heart.png" alt="" style="top: 18%; right: 5%" />
+      <img class="sticker s3" src="/assets/y2k/crops/deco-smiley.png" alt="" style="top: 42%; left: 2%" />
+      <img class="sticker s4 hide-mobile" src="/assets/y2k/crops/deco-cd.png" alt="" style="top: 58%; right: 3%" />
+      <img class="sticker s2" src="/assets/y2k/crops/deco-flower.png" alt="" style="bottom: 22%; left: 6%" />
+      <img class="sticker s3 hide-mobile" src="/assets/y2k/crops/deco-vibe.png" alt="" style="top: 8%; right: 18%; width: 4.5rem" />
+      <img class="sticker s1 hide-mobile" src="/assets/y2k/crops/deco-browser.png" alt="" style="bottom: 30%; right: 8%; width: 5.5rem" />
+      <img class="sticker s4" src="/assets/y2k/crops/deco-spark.png" alt="" style="top: 72%; right: 22%" />
+      <span class="icon-chip" style="top: 28%; left: 8%"><svg><use href="/assets/icons/lucide-sprite.svg#i-star"></use></svg></span>
+      <span class="icon-chip" style="top: 35%; right: 10%"><svg><use href="/assets/icons/lucide-sprite.svg#i-heart"></use></svg></span>
+      <span class="icon-chip hide-mobile" style="top: 64%; left: 14%"><svg><use href="/assets/icons/lucide-sprite.svg#i-sparkles"></use></svg></span>
+      <span class="icon-chip hide-mobile" style="top: 12%; left: 22%"><svg><use href="/assets/icons/lucide-sprite.svg#i-disc"></use></svg></span>
+      <span class="icon-chip" style="bottom: 18%; right: 16%"><svg><use href="/assets/icons/lucide-sprite.svg#i-gamepad"></use></svg></span>
+      <span class="icon-chip hide-mobile" style="top: 50%; right: 28%"><svg><use href="/assets/icons/lucide-sprite.svg#i-smile"></use></svg></span>
+    </div>
 
     <div class="frame">
       <header class="topbar">
-        <a class="brand" href="/" aria-label="Projeto Muru — início">projeto muru<span>.</span></a>
-        <p class="stage">em construção</p>
+        <a class="brand" href="/" aria-label="Projeto Muru — início">
+          <img class="brand-logo" src="/assets/y2k/logo-muru.png" width="300" height="123" alt="muru." />
+        </a>
+        <a class="btn-construction" href="#conteudo" title="Pré-lançamento">
+          <svg aria-hidden="true"><use href="/assets/icons/lucide-sprite.svg#i-wrench"></use></svg>
+          em construção
+        </a>
       </header>
 
       <main id="conteudo" class="invite">
-        <div class="hero-mark">
-          <p class="wordmark" aria-label="muru.">muru<span>.</span></p>
-          <svg class="chat-mark" viewBox="0 0 72 52" aria-hidden="true" focusable="false">
-            <g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-              <path
-                d="M8 10h32a8 8 0 0 1 8 8v10a8 8 0 0 1-8 8H24l-10 10v-10H8a8 8 0 0 1-8-8V18a8 8 0 0 1 8-8z"
-                transform="translate(4 2)"
-              />
-              <path d="M28 4h28a8 8 0 0 1 8 8v8a8 8 0 0 1-8 8h-4v8l-10-8" opacity="0.55" />
-            </g>
-          </svg>
-        </div>
+        <img class="kitten-float" src="/assets/y2k/kitten.png" width="320" height="240" alt="Gatinho dormindo do Projeto Muru" />
+        <img class="hero-logo" src="/assets/y2k/logo-muru.png" width="300" height="123" alt="muru." />
 
         <h1 id="titulo">E se a internet voltasse a ser divertida?</h1>
 
@@ -169,16 +182,45 @@
       </main>
 
       <footer class="site-footer">
-        <a class="footer-mark" href="/">muru<span>.</span></a>
         <p class="footer-tagline">Projeto Muru</p>
         <hr class="footer-rule" />
         <p class="footer-credit">Uma iniciativa da <strong>MACODE</strong>.</p>
         <nav class="footer-links" aria-label="Rodapé">
           <a href="/privacidade">Privacidade</a>
+          <a href="/atribuicoes">Atribuições</a>
           <a href="/privacidade#contato">Contato</a>
         </nav>
       </footer>
     </div>
+
+    <aside id="y2k-player" class="y2k-player" aria-label="Player de músicas estilo anos 2000">
+      <div class="y2k-player-screen">
+        <svg aria-hidden="true"><use href="/assets/icons/lucide-sprite.svg#i-music"></use></svg>
+        <span data-track-title>Toque para ouvir trechos</span>
+      </div>
+      <div class="y2k-player-row">
+        <button class="bubble-btn" type="button" data-play aria-label="Tocar">
+          <svg><use href="/assets/icons/lucide-sprite.svg#i-play"></use></svg>
+        </button>
+        <button class="bubble-btn" type="button" data-pause aria-label="Pausar">
+          <svg><use href="/assets/icons/lucide-sprite.svg#i-pause"></use></svg>
+        </button>
+        <button class="bubble-btn" type="button" data-next aria-label="Próximo trecho">
+          <svg><use href="/assets/icons/lucide-sprite.svg#i-skip"></use></svg>
+        </button>
+        <div class="y2k-eq" aria-hidden="true">
+          <span data-eq-bar></span>
+          <span data-eq-bar></span>
+          <span data-eq-bar></span>
+          <span data-eq-bar></span>
+          <span data-eq-bar></span>
+          <span data-eq-bar></span>
+          <span data-eq-bar></span>
+          <span data-eq-bar></span>
+        </div>
+      </div>
+      <p class="y2k-player-note">Trechos instrumentais originais · troca automática a cada ~9s</p>
+    </aside>
 
     <script src="/app.js" type="module"></script>
   </body>
