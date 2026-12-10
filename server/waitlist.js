@@ -62,7 +62,7 @@ async function issueConfirmationMail(store, entry, { force = false } = {}) {
     expiresAt: tokenExpiryIso(),
   });
 
-  const confirmUrl = `${config.publicBaseUrl}/confirmar.html?token=${encodeURIComponent(rawToken)}`;
+  const confirmUrl = `${config.publicBaseUrl}/confirmar?token=${encodeURIComponent(rawToken)}`;
   const content = buildConfirmationEmail({ confirmUrl });
   await sendMail({ to: entry.email, ...content });
   return { skipped: false };

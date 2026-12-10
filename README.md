@@ -32,8 +32,20 @@ DATABASE_URL=postgresql://... npm run dev
 
 1. Serviço web + plugin Postgres
 2. Variável `DATABASE_URL` apontando para o Postgres
-3. `PUBLIC_BASE_URL` com a URL pública
-4. Deploy via GitHub ou `railway up`
+3. `PUBLIC_BASE_URL=https://muru.macode.tech`
+4. SMTP Hostinger + `PRIVACY_CONTACT_EMAIL=contato@macode.tech`
+5. Deploy via GitHub ou `railway up`
+
+### DNS do subdomínio `muru.macode.tech`
+
+Na Hostinger (DNS de `macode.tech`), criar:
+
+| Tipo | Nome | Valor |
+|---|---|---|
+| CNAME | `muru` | `cjvcpfkq.up.railway.app` |
+| TXT | `_railway-verify.muru` | `railway-verify=10b32d7aae3bb02fc045a32fdb981844e422b05e4e127474540f6402f30f5d3d` |
+
+Aguarde a propagação e a emissão do certificado SSL no Railway.
 
 ## API
 

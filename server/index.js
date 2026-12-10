@@ -74,6 +74,15 @@ app.get('/api/privacy-meta', (_req, res) => {
 app.get('/api/waitlist/confirm-peek', createConfirmPeekHandler(store));
 app.use('/api/waitlist', createWaitlistRouter(store));
 
+app.get('/privacidade.html', (_req, res) => {
+  res.redirect(301, '/privacidade');
+});
+
+app.get('/confirmar.html', (req, res) => {
+  const query = new URLSearchParams(req.query).toString();
+  res.redirect(301, `/confirmar${query ? `?${query}` : ''}`);
+});
+
 app.use(
   express.static(publicDir, {
     extensions: ['html'],
