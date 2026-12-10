@@ -14,6 +14,8 @@ const consentWishWrap = document.getElementById('consent-wish-wrap');
 const submitBtn = document.getElementById('submit-btn');
 const statusEl = document.getElementById('form-status');
 const sharePanel = document.getElementById('share-panel');
+const turnstileWrap = document.getElementById('turnstile-wrap');
+const turnstileWidget = document.getElementById('turnstile-widget');
 
 const MESSAGES = {
   invalidEmail: 'Confira se o e-mail está escrito certinho.',
@@ -22,10 +24,17 @@ const MESSAGES = {
   consentRequired: 'Para entrar na lista, é preciso autorizar o uso do e-mail para o convite.',
   nameConsent: 'Para enviar uma sugestão de nome, confirme que autoriza esse uso.',
   wishConsent: 'Para enviar uma sugestão sobre o produto, confirme que autoriza esse uso.',
+  turnstileRequired: 'Confirme que você não é um robô e tente novamente.',
   sending: 'Enviando...',
   failure: 'Não conseguimos concluir agora. Tente novamente em instantes.',
   rateLimited: 'Foram muitas tentativas em pouco tempo. Tente novamente daqui a pouco.',
   disabled: 'As inscrições estão temporariamente pausadas.',
+};
+
+let turnstile = {
+  required: false,
+  siteKey: '',
+  widgetId: null,
 };
 
 function setStatus(type, message) {
@@ -55,6 +64,73 @@ function syncOptionalConsents() {
   if (!hasWish) consentWish.checked = false;
 }
 
+function getTurnstileToken() {
+  if (!turnstile.required || !window.turnstile || turnstile.widgetId === null) return '';
+  try {
+    return window.turnstile.getResponse(turnstile.widgetId) || '';
+  } catch {
+    return '';
+  }
+}
+
+function resetTurnstile() {
+  if (!window.turnstile || turnstile.widgetId === null) return;
+  try {
+    window.turnstile.reset(turnstile.widgetId);
+  } catch {
+    // ignore
+  }
+}
+
+function loadTurnstileScript() {
+  return new Promise((resolve, reject) => {
+    if (window.turnstile) {
+      resolve();
+      return;
+    }
+    const existing = document.querySelector('script[data-muru-turnstile]');
+    if (existing) {
+      existing.addEventListener('load', () => resolve());
+      existing.addEventListener('error', () => reject(new Error('turnstile_script')));
+      return;
+    }
+    const script = document.createElement('script');
+    script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+    script.async = true;
+    script.defer = true;
+    script.dataset.muruTurnstile = '1';
+    script.addEventListener('load', () => resolve());
+    script.addEventListener('error', () => reject(new Error('turnstile_script')));
+    document.head.appendChild(script);
+  });
+}
+
+async function setupTurnstile() {
+  try {
+    const res = await fetch('/api/privacy-meta');
+    const data = await res.json();
+    turnstile.required = Boolean(data?.turnstile?.required && data?.turnstile?.siteKey);
+    turnstile.siteKey = data?.turnstile?.siteKey || '';
+
+    if (!turnstile.required) {
+      turnstileWrap.hidden = true;
+      return;
+    }
+
+    await loadTurnstileScript();
+    turnstileWrap.hidden = false;
+    turnstile.widgetId = window.turnstile.render(turnstileWidget, {
+      sitekey: turnstile.siteKey,
+      theme: 'light',
+      appearance: 'always',
+    });
+  } catch {
+    if (turnstile.required) {
+      setStatus('error', MESSAGES.failure);
+    }
+  }
+}
+
 nameInput?.addEventListener('input', syncOptionalConsents);
 wishInput?.addEventListener('input', syncOptionalConsents);
 
@@ -74,6 +150,7 @@ form?.addEventListener('submit', async (event) => {
   const email = emailInput.value.trim();
   const nameSuggestion = nameInput.value.trim();
   const wishSuggestion = wishInput.value.trim();
+  const turnstileToken = getTurnstileToken();
 
   if (!isValidEmail(email)) {
     emailInput.setAttribute('aria-invalid', 'true');
@@ -114,6 +191,11 @@ form?.addEventListener('submit', async (event) => {
     return;
   }
 
+  if (turnstile.required && !turnstileToken) {
+    setStatus('error', MESSAGES.turnstileRequired);
+    return;
+  }
+
   submitBtn.disabled = true;
   const labelSpan = submitBtn.querySelector('span');
   const previousLabel = labelSpan?.textContent || submitBtn.textContent;
@@ -133,6 +215,7 @@ form?.addEventListener('submit', async (event) => {
         consentName: consentName.checked,
         consentWish: consentWish.checked,
         website: websiteInput?.value || '',
+        turnstileToken: turnstileToken || undefined,
       }),
     });
 
@@ -145,6 +228,7 @@ form?.addEventListener('submit', async (event) => {
 
     if (res.status === 429) {
       setStatus('error', payload?.message || MESSAGES.rateLimited);
+      resetTurnstile();
       return;
     }
 
@@ -155,18 +239,22 @@ form?.addEventListener('submit', async (event) => {
 
     if (res.status === 400) {
       setStatus('error', payload?.message || MESSAGES.invalidEmail);
+      resetTurnstile();
       return;
     }
 
     if (!res.ok) {
       setStatus('error', payload?.message || MESSAGES.failure);
+      resetTurnstile();
       return;
     }
 
     setStatus('success', payload?.message || 'Quase lá! Confira seu e-mail para confirmar sua inscrição.');
     sharePanel.hidden = false;
+    resetTurnstile();
   } catch {
     setStatus('error', MESSAGES.failure);
+    resetTurnstile();
   } finally {
     submitBtn.disabled = false;
     if (labelSpan) labelSpan.textContent = previousLabel;
@@ -175,3 +263,4 @@ form?.addEventListener('submit', async (event) => {
 });
 
 syncOptionalConsents();
+setupTurnstile();

@@ -2,10 +2,22 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import express from 'express';
 import helmet from 'helmet';
-import { assertProductionReady, config, smtpConfigured } from './config.js';
+import rateLimit from 'express-rate-limit';
+import {
+  assertProductionReady,
+  config,
+  smtpConfigured,
+  turnstileConfigured,
+} from './config.js';
 import { createStore, isValidEmail, normalizeEmail } from './db.js';
 import { getDailyMailQuota, processMailQueue, startMailWorker } from './mail.js';
 import { startRetentionScheduler } from './retention.js';
+import {
+  enforceHttps,
+  isSafeInviteUrl,
+  publicError,
+  timingSafeEqualString,
+} from './security.js';
 import {
   createCancelPeekHandler,
   createConfirmPeekHandler,
@@ -28,27 +40,55 @@ const app = express();
 app.disable('x-powered-by');
 app.set('trust proxy', 1);
 
+app.use(enforceHttps);
+
+const turnstileOrigins = turnstileConfigured()
+  ? ['https://challenges.cloudflare.com']
+  : [];
+
 app.use(
   helmet({
     contentSecurityPolicy: {
       useDefaults: true,
       directives: {
         'default-src': ["'self'"],
-        'script-src': ["'self'"],
+        'script-src': ["'self'", ...turnstileOrigins],
         'style-src': ["'self'"],
         'font-src': ["'self'", 'data:'],
         'img-src': ["'self'", 'data:'],
-        'connect-src': ["'self'"],
+        'connect-src': ["'self'", ...turnstileOrigins],
+        'frame-src': turnstileOrigins.length ? turnstileOrigins : ["'none'"],
         'frame-ancestors': ["'none'"],
         'base-uri': ["'self'"],
         'form-action': ["'self'"],
+        'object-src': ["'none'"],
+        'upgrade-insecure-requests': [],
       },
     },
+    hsts: {
+      maxAge: 15_552_000,
+      includeSubDomains: true,
+      preload: false,
+    },
     referrerPolicy: { policy: 'no-referrer' },
+    crossOriginEmbedderPolicy: false,
   }),
 );
 
 app.use(express.json({ limit: '32kb' }));
+
+const globalApiLimiter = rateLimit({
+  windowMs: config.rateLimitWindowMs,
+  max: Math.max(config.rateLimitMax * 3, 60),
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: {
+    error: 'rate_limited',
+    message: 'Foram muitas tentativas em pouco tempo. Tente novamente daqui a pouco.',
+  },
+});
+
+app.use('/api/', globalApiLimiter);
 
 if (config.corsOrigin) {
   app.use((req, res, next) => {
@@ -61,20 +101,12 @@ if (config.corsOrigin) {
 }
 
 app.get('/api/health', async (_req, res) => {
-  const mailQuota = await getDailyMailQuota(store).catch(() => null);
   res.json({
     ok: true,
     service: 'projeto-muru-waitlist',
     waitlistEnabled: config.waitlistEnabled,
     smtpConfigured: smtpConfigured(),
-    mailQuota: mailQuota
-      ? {
-          sentToday: mailQuota.sentToday,
-          dailySafeLimit: mailQuota.dailySafeLimit,
-          dailyLimit: mailQuota.dailyLimit,
-          paused: mailQuota.paused,
-        }
-      : null,
+    turnstileConfigured: turnstileConfigured(),
   });
 });
 
@@ -87,13 +119,18 @@ app.get('/api/privacy-meta', (_req, res) => {
     noticeVersion: config.privacy.noticeVersion,
     lastUpdated: config.privacy.lastUpdated,
     waitlistEnabled: config.waitlistEnabled,
+    turnstile: {
+      required: Boolean(config.turnstile.required && turnstileConfigured()),
+      siteKey: turnstileConfigured() ? config.turnstile.siteKey : '',
+    },
   });
 });
 
 function requireInternalSecret(req, res) {
   const secret = config.inviteSecret || config.cleanupSecret;
-  const provided = req.get('x-internal-secret') || req.get('x-cleanup-secret') || req.get('x-invite-secret');
-  if (!secret || provided !== secret) {
+  const provided =
+    req.get('x-internal-secret') || req.get('x-cleanup-secret') || req.get('x-invite-secret') || '';
+  if (!secret || !timingSafeEqualString(secret, provided)) {
     res.status(401).json({ error: 'unauthorized' });
     return false;
   }
@@ -102,51 +139,80 @@ function requireInternalSecret(req, res) {
 
 app.post('/api/internal/cleanup', async (req, res) => {
   if (!requireInternalSecret(req, res)) return;
-  const dryRun = req.body?.dryRun === true;
-  const result = await retention.run({ dryRun });
-  return res.json(result);
+  try {
+    const dryRun = req.body?.dryRun === true;
+    const result = await retention.run({ dryRun });
+    return res.json(result);
+  } catch (error) {
+    console.error('[muru] cleanup error', error.message);
+    return publicError(req, res);
+  }
 });
 
 app.post('/api/internal/mail/process', async (req, res) => {
   if (!requireInternalSecret(req, res)) return;
-  const result = await processMailQueue({
-    limit: Number(req.body?.limit) || config.mail.batchSize,
-  });
-  return res.json(result);
+  try {
+    const result = await processMailQueue({
+      limit: Number(req.body?.limit) || config.mail.batchSize,
+    });
+    return res.json(result);
+  } catch (error) {
+    console.error('[muru] mail process error', error.message);
+    return publicError(req, res);
+  }
+});
+
+app.post('/api/internal/mail/quota', async (req, res) => {
+  if (!requireInternalSecret(req, res)) return;
+  try {
+    return res.json(await getDailyMailQuota(store));
+  } catch (error) {
+    console.error('[muru] quota error', error.message);
+    return publicError(req, res);
+  }
 });
 
 app.post('/api/internal/invites', async (req, res) => {
   if (!requireInternalSecret(req, res)) return;
 
-  const inviteUrl = req.body?.inviteUrl;
-  if (!inviteUrl || typeof inviteUrl !== 'string') {
-    return res.status(400).json({ error: 'invite_url_required' });
-  }
-
-  const entryIds = Array.isArray(req.body?.entryIds) ? req.body.entryIds : [];
-  const emails = Array.isArray(req.body?.emails) ? req.body.emails : [];
-  const results = [];
-
-  for (const id of entryIds.slice(0, 50)) {
-    const entry = await store.findById(id);
-    const outcome = await sendInviteToEntry(store, entry, { inviteUrl });
-    results.push({ entryId: id, ...outcome });
-  }
-
-  for (const email of emails.slice(0, 50)) {
-    if (!isValidEmail(email)) {
-      results.push({ email, sent: false, reason: 'invalid_email' });
-      continue;
+  try {
+    const inviteUrl = req.body?.inviteUrl;
+    if (!isSafeInviteUrl(inviteUrl)) {
+      return res.status(400).json({ error: 'invite_url_invalid' });
     }
-    const entry = await store.findByNormalizedEmail(normalizeEmail(email));
-    const outcome = await sendInviteToEntry(store, entry, { inviteUrl });
-    results.push({ email, entryId: entry?.id || null, ...outcome });
-  }
 
-  return res.json({
-    queued: results.filter((r) => r.sent).length,
-    results,
-  });
+    const entryIds = Array.isArray(req.body?.entryIds) ? req.body.entryIds.slice(0, 50) : [];
+    const emails = Array.isArray(req.body?.emails) ? req.body.emails.slice(0, 50) : [];
+    const results = [];
+
+    for (const id of entryIds) {
+      if (typeof id !== 'string' || id.length > 80) {
+        results.push({ entryId: id, sent: false, reason: 'invalid_id' });
+        continue;
+      }
+      const entry = await store.findById(id);
+      const outcome = await sendInviteToEntry(store, entry, { inviteUrl });
+      results.push({ entryId: id, ...outcome });
+    }
+
+    for (const email of emails) {
+      if (!isValidEmail(email)) {
+        results.push({ email: '[redacted]', sent: false, reason: 'invalid_email' });
+        continue;
+      }
+      const entry = await store.findByNormalizedEmail(normalizeEmail(email));
+      const outcome = await sendInviteToEntry(store, entry, { inviteUrl });
+      results.push({ entryId: entry?.id || null, ...outcome });
+    }
+
+    return res.json({
+      queued: results.filter((r) => r.sent).length,
+      results,
+    });
+  } catch (error) {
+    console.error('[muru] invites error', error.message);
+    return publicError(req, res);
+  }
 });
 
 app.get('/api/waitlist/confirm-peek', createConfirmPeekHandler(store));
@@ -180,11 +246,16 @@ app.use((req, res) => {
   return res.status(404).sendFile(path.join(publicDir, '404.html'));
 });
 
+app.use((error, req, res, _next) => {
+  console.error('[muru] unhandled', error?.message || error);
+  return publicError(req, res);
+});
+
 app.listen(config.port, '0.0.0.0', () => {
   console.info(`[muru] ouvindo em 0.0.0.0:${config.port}`);
   console.info(`[muru] WAITLIST_ENABLED=${config.waitlistEnabled}`);
   console.info(`[muru] SMTP=${smtpConfigured()}`);
-  console.info(`[muru] MAIL_FROM=${config.mail.from}`);
+  console.info(`[muru] TURNSTILE=${turnstileConfigured()} required=${config.turnstile.required}`);
   console.info(`[muru] PUBLIC_BASE_URL=${config.publicBaseUrl}`);
   void mailWorker;
 });

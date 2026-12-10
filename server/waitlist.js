@@ -6,6 +6,7 @@ import {
   NAME_CONSENT_VERSION,
   UPDATES_CONSENT_VERSION,
   config,
+  turnstileConfigured,
 } from './config.js';
 import { isValidEmail, normalizeEmail } from './db.js';
 import {
@@ -15,6 +16,12 @@ import {
   enqueueInviteMail,
   mailReady,
 } from './mail.js';
+import { createEmailRateLimiter, verifyTurnstileToken } from './security.js';
+
+const emailLimiter = createEmailRateLimiter({
+  windowMs: config.emailRateLimitWindowMs,
+  max: config.emailRateLimitMax,
+});
 
 function hashToken(token) {
   return crypto.createHash('sha256').update(token).digest('hex');
@@ -140,7 +147,7 @@ export function createWaitlistRouter(store) {
 
   const limiter = rateLimit({
     windowMs: config.rateLimitWindowMs,
-    max: config.rateLimitMax,
+    max: Math.min(config.rateLimitMax, 10),
     standardHeaders: true,
     legacyHeaders: false,
     message: {
@@ -158,6 +165,13 @@ export function createWaitlistRouter(store) {
         });
       }
 
+      if (config.turnstile.required && !turnstileConfigured()) {
+        return res.status(503).json({
+          error: 'waitlist_disabled',
+          message: 'As inscrições estão temporariamente pausadas.',
+        });
+      }
+
       const emailRaw = req.body?.email;
       const honeypot = req.body?.website;
       const nameSuggestion = sanitizeNameSuggestion(req.body?.nameSuggestion);
@@ -166,10 +180,24 @@ export function createWaitlistRouter(store) {
       const consentUpdates = asBool(req.body?.consentUpdates);
       const consentName = asBool(req.body?.consentName);
       const consentWish = asBool(req.body?.consentWish);
+      const turnstileToken = req.body?.turnstileToken || req.body?.['cf-turnstile-response'];
       const now = new Date().toISOString();
 
       if (honeypot) {
         return res.status(202).json(genericAccepted(false));
+      }
+
+      if (config.turnstile.required || turnstileConfigured()) {
+        const verified = await verifyTurnstileToken({
+          token: turnstileToken,
+          ip: req.ip,
+        });
+        if (!verified.ok) {
+          return res.status(400).json({
+            error: 'turnstile_failed',
+            message: 'Confirme que você não é um robô e tente novamente.',
+          });
+        }
       }
 
       if (!consentWaitlist) {
@@ -217,6 +245,14 @@ export function createWaitlistRouter(store) {
       const email = String(emailRaw).trim();
       const emailNormalized = normalizeEmail(email);
 
+      const emailGate = emailLimiter.check(`signup:${emailNormalized}`);
+      if (!emailGate.allowed) {
+        return res.status(429).json({
+          error: 'rate_limited',
+          message: 'Foram muitas tentativas em pouco tempo. Tente novamente daqui a pouco.',
+        });
+      }
+
       const { entry, created, reopened } = await store.upsertPending({
         email,
         emailNormalized,
@@ -257,7 +293,7 @@ export function createWaitlistRouter(store) {
   router.post('/confirm', limiter, async (req, res) => {
     try {
       const token = req.body?.token;
-      if (!token || typeof token !== 'string' || token.length > 200) {
+      if (!token || typeof token !== 'string' || token.length < 20 || token.length > 200) {
         return res.status(400).json({
           error: 'invalid_token',
           message: 'Esse link não está mais disponível. Você pode pedir um novo.',
@@ -308,7 +344,13 @@ export function createWaitlistRouter(store) {
         return res.status(202).json(genericAccepted(false));
       }
 
-      const entry = await store.findByNormalizedEmail(normalizeEmail(emailRaw));
+      const emailNormalized = normalizeEmail(emailRaw);
+      const emailGate = emailLimiter.check(`resend:${emailNormalized}`);
+      if (!emailGate.allowed) {
+        return res.status(202).json(genericAccepted(false));
+      }
+
+      const entry = await store.findByNormalizedEmail(emailNormalized);
       let mailSent = false;
       if (entry && entry.status === 'pending') {
         try {

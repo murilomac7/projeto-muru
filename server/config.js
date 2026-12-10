@@ -15,7 +15,7 @@ function firstDefined(...values) {
 }
 
 const nodeEnv = process.env.NODE_ENV || 'development';
-const databaseUrl = process.env.DATABASE_URL || process.env.DATABASE_PRIVATE_URL || '';
+const databaseUrl = process.env.DATABASE_PRIVATE_URL || process.env.DATABASE_URL || '';
 const allowMemory = bool(process.env.ALLOW_MEMORY_STORE, false);
 const devMode = bool(process.env.DEV_MODE, nodeEnv !== 'production' && !databaseUrl);
 
@@ -98,9 +98,34 @@ export const config = {
   cleanupIntervalMs: Number(process.env.CLEANUP_INTERVAL_MS) || 24 * 60 * 60 * 1000,
   cleanupSecret: process.env.CLEANUP_SECRET || '',
   inviteSecret: firstDefined(process.env.INVITE_SECRET, process.env.CLEANUP_SECRET),
+  turnstile: {
+    siteKey: process.env.TURNSTILE_SITE_KEY || '',
+    secretKey: process.env.TURNSTILE_SECRET_KEY || '',
+    required: bool(
+      process.env.TURNSTILE_REQUIRED,
+      nodeEnv === 'production',
+    ),
+    expectedHostnames: String(process.env.TURNSTILE_EXPECTED_HOSTNAMES || 'muru.macode.tech')
+      .split(',')
+      .map((item) => item.trim())
+      .filter(Boolean),
+  },
+  emailRateLimitMax: Number(process.env.EMAIL_RATE_LIMIT_MAX) || 5,
+  emailRateLimitWindowMs: Number(process.env.EMAIL_RATE_LIMIT_WINDOW_MS) || 60 * 60 * 1000,
+  inviteUrlAllowlist: String(process.env.INVITE_URL_ALLOWLIST || '')
+    .split(',')
+    .map((item) => item.trim())
+    .filter(Boolean),
 };
 
+export function turnstileConfigured() {
+  return Boolean(config.turnstile.siteKey && config.turnstile.secretKey);
+}
+
 export function assertProductionReady() {
+  if (config.nodeEnv === 'production' && config.allowMemory && !config.databaseUrl) {
+    throw new Error('ALLOW_MEMORY_STORE não é permitido em produção.');
+  }
   if (config.databaseUrl) return;
   if (config.allowMemory) return;
   throw new Error(

@@ -395,6 +395,16 @@ a:hover {
   box-shadow: none;
 }
 
+.turnstile-wrap {
+  display: grid;
+  justify-items: center;
+  min-height: 65px;
+}
+
+.turnstile-wrap[hidden] {
+  display: none;
+}
+
 .cta-help,
 .form-note {
   margin: 0;
