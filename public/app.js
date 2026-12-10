@@ -9,12 +9,13 @@ const statusEl = document.getElementById('form-status');
 const sharePanel = document.getElementById('share-panel');
 
 const MESSAGES = {
-  invalidEmail: 'Confira se o endereço de e-mail está correto.',
-  invalidName: 'A sugestão de nome deve ter no máximo 80 caracteres.',
+  invalidEmail: 'Confira se o e-mail está escrito certinho.',
+  invalidName: 'Sua ideia precisa ter até 80 caracteres.',
   sending: 'Enviando...',
   accepted:
-    'Confira sua caixa de entrada! Se necessário, enviaremos um e-mail para confirmar seu pré-cadastro.',
-  failure: 'Não foi possível concluir agora. Tente novamente em instantes.',
+    'Dá uma olhada no seu e-mail. Se a inscrição precisar de confirmação, as instruções vão chegar por lá.',
+  failure: 'Algo deu errado por aqui. Pode tentar de novo?',
+  rateLimited: 'Foram muitas tentativas em pouco tempo. Tente novamente daqui a pouco.',
 };
 
 function setStatus(type, message) {
@@ -65,8 +66,8 @@ form?.addEventListener('submit', async (event) => {
   }
 
   submitBtn.disabled = true;
-  const previousLabel = submitBtn.querySelector('span')?.textContent || submitBtn.textContent;
   const labelSpan = submitBtn.querySelector('span');
+  const previousLabel = labelSpan?.textContent || submitBtn.textContent;
   if (labelSpan) labelSpan.textContent = MESSAGES.sending;
   else submitBtn.textContent = MESSAGES.sending;
 
@@ -86,6 +87,11 @@ form?.addEventListener('submit', async (event) => {
       payload = await res.json();
     } catch {
       payload = null;
+    }
+
+    if (res.status === 429) {
+      setStatus('error', payload?.message || MESSAGES.rateLimited);
+      return;
     }
 
     if (res.status === 400) {

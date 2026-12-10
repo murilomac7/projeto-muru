@@ -26,7 +26,7 @@ function genericAccepted() {
   return {
     status: 'accepted',
     message:
-      'Confira sua caixa de entrada! Se necessário, enviaremos um e-mail para confirmar seu pré-cadastro.',
+      'Dá uma olhada no seu e-mail. Se a inscrição precisar de confirmação, as instruções vão chegar por lá.',
   };
 }
 
@@ -67,7 +67,10 @@ export function createWaitlistRouter(store) {
     max: config.rateLimitMax,
     standardHeaders: true,
     legacyHeaders: false,
-    message: { error: 'rate_limited', message: 'Muitas tentativas. Aguarde um pouco e tente de novo.' },
+    message: {
+      error: 'rate_limited',
+      message: 'Foram muitas tentativas em pouco tempo. Tente novamente daqui a pouco.',
+    },
   });
 
   router.post('/', limiter, async (req, res) => {
@@ -84,14 +87,14 @@ export function createWaitlistRouter(store) {
       if (nameSuggestion === null && req.body?.nameSuggestion) {
         return res.status(400).json({
           error: 'invalid_name',
-          message: 'A sugestão de nome deve ter no máximo 80 caracteres.',
+          message: 'Sua ideia precisa ter até 80 caracteres.',
         });
       }
 
       if (!isValidEmail(emailRaw)) {
         return res.status(400).json({
           error: 'invalid_email',
-          message: 'Confira se o endereço de e-mail está correto.',
+          message: 'Confira se o e-mail está escrito certinho.',
         });
       }
 
@@ -120,7 +123,7 @@ export function createWaitlistRouter(store) {
       console.error('[muru] waitlist error', error);
       return res.status(503).json({
         error: 'unavailable',
-        message: 'Não foi possível concluir agora. Tente novamente em instantes.',
+        message: 'Algo deu errado por aqui. Pode tentar de novo?',
       });
     }
   });
@@ -131,7 +134,7 @@ export function createWaitlistRouter(store) {
       if (!token || typeof token !== 'string' || token.length > 200) {
         return res.status(400).json({
           error: 'invalid_token',
-          message: 'Este link não está mais disponível. Solicite uma nova confirmação.',
+          message: 'Este link não está mais disponível. Você pode pedir uma nova confirmação.',
         });
       }
 
@@ -140,7 +143,7 @@ export function createWaitlistRouter(store) {
       if (!active) {
         return res.status(400).json({
           error: 'invalid_token',
-          message: 'Este link não está mais disponível. Solicite uma nova confirmação.',
+          message: 'Este link não está mais disponível. Você pode pedir uma nova confirmação.',
         });
       }
 
@@ -148,7 +151,7 @@ export function createWaitlistRouter(store) {
       if (!consumed) {
         return res.status(400).json({
           error: 'invalid_token',
-          message: 'Este link não está mais disponível. Solicite uma nova confirmação.',
+          message: 'Este link não está mais disponível. Você pode pedir uma nova confirmação.',
         });
       }
 
@@ -156,19 +159,20 @@ export function createWaitlistRouter(store) {
       if (!entry || entry.status === 'unsubscribed') {
         return res.status(400).json({
           error: 'invalid_token',
-          message: 'Este link não está mais disponível. Solicite uma nova confirmação.',
+          message: 'Este link não está mais disponível. Você pode pedir uma nova confirmação.',
         });
       }
 
       return res.json({
         status: 'confirmed',
-        message: 'Você está na lista! Quando chegar a sua vez, enviaremos seu convite.',
+        message:
+          'Você está na lista! Quando chegar a sua vez, o convite vai aparecer na sua caixa de entrada.',
       });
     } catch (error) {
       console.error('[muru] confirm error', error);
       return res.status(503).json({
         error: 'unavailable',
-        message: 'Não foi possível concluir agora. Tente novamente em instantes.',
+        message: 'Algo deu errado por aqui. Pode tentar de novo?',
       });
     }
   });
@@ -194,7 +198,7 @@ export function createWaitlistRouter(store) {
       console.error('[muru] resend error', error);
       return res.status(503).json({
         error: 'unavailable',
-        message: 'Não foi possível concluir agora. Tente novamente em instantes.',
+        message: 'Algo deu errado por aqui. Pode tentar de novo?',
       });
     }
   });
@@ -226,13 +230,14 @@ export function createWaitlistRouter(store) {
 
       return res.json({
         status: 'unsubscribed',
-        message: 'Seu pré-cadastro foi cancelado. Você pode se inscrever de novo a qualquer momento.',
+        message:
+          'Pronto, sua inscrição foi cancelada. Você não receberá o convite por esta inscrição.',
       });
     } catch (error) {
       console.error('[muru] unsubscribe error', error);
       return res.status(503).json({
         error: 'unavailable',
-        message: 'Não foi possível concluir agora. Tente novamente em instantes.',
+        message: 'Algo deu errado por aqui. Pode tentar de novo?',
       });
     }
   });

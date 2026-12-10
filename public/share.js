@@ -1,5 +1,5 @@
 const SHARE_TEXT =
-  'Uma nova rede social sem anúncios e sem feeds feitos para prender sua atenção está chegando. Já fiz meu pré-cadastro no Projeto Muru. Bora conhecer?';
+  'Descobri um projeto de rede social sem anúncios e com feed cronológico. Tá começando agora. Dá uma olhada:';
 
 export function pageUrl() {
   return `${window.location.origin}/`;
@@ -12,7 +12,7 @@ export async function sharePage() {
     try {
       await navigator.share({
         title: 'Projeto Muru',
-        text: SHARE_TEXT,
+        text: `${SHARE_TEXT} ${url}`,
         url,
       });
       return { ok: true, method: 'share' };
@@ -50,18 +50,16 @@ export function wireShareButtons({ shareBtn, copyBtn, onMessage }) {
     if (result.ok && result.method === 'share') {
       onMessage?.('Obrigado por compartilhar!');
     } else if (result.ok) {
-      onMessage?.('Link copiado. É só colar para quem quiser.');
+      onMessage?.('Link copiado!');
     } else {
-      onMessage?.('Não foi possível compartilhar agora. Copie o endereço da página manualmente.');
+      onMessage?.('Não deu para compartilhar agora. Copie o endereço da página manualmente.');
     }
   });
 
   copyBtn?.addEventListener('click', async () => {
     const result = await copyLink();
     onMessage?.(
-      result.ok
-        ? 'Link copiado. É só colar para quem quiser.'
-        : 'Não foi possível copiar. Selecione o endereço na barra do navegador.',
+      result.ok ? 'Link copiado!' : 'Não deu para copiar. Selecione o endereço na barra do navegador.',
     );
   });
 }

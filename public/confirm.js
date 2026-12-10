@@ -10,6 +10,14 @@ const resendToggle = document.getElementById('resend-toggle');
 const resendForm = document.getElementById('resend-form');
 const sharePanel = document.getElementById('share-panel');
 
+const MESSAGES = {
+  invalidLink: 'Este link não está mais disponível. Você pode pedir uma nova confirmação.',
+  ready: 'Encontramos sua inscrição. Confirme abaixo para entrar na lista.',
+  checkingError: 'Algo deu errado por aqui. Pode tentar de novo?',
+  confirmed: 'Você está na lista! Quando chegar a sua vez, o convite vai aparecer na sua caixa de entrada.',
+  failure: 'Algo deu errado por aqui. Pode tentar de novo?',
+};
+
 function setStatus(type, message) {
   statusEl.hidden = false;
   statusEl.className = `status status-${type}`;
@@ -24,7 +32,7 @@ wireShareButtons({
 
 async function peekToken() {
   if (!token) {
-    copyEl.textContent = 'Este link não está mais disponível. Solicite uma nova confirmação.';
+    copyEl.textContent = MESSAGES.invalidLink;
     resendToggle.hidden = false;
     return;
   }
@@ -33,15 +41,15 @@ async function peekToken() {
     const res = await fetch(`/api/waitlist/confirm-peek?token=${encodeURIComponent(token)}`);
     const data = await res.json();
     if (!data.valid) {
-      copyEl.textContent = 'Este link não está mais disponível. Solicite uma nova confirmação.';
+      copyEl.textContent = MESSAGES.invalidLink;
       resendToggle.hidden = false;
       return;
     }
 
-    copyEl.textContent = 'Encontramos seu pré-cadastro. Confirme abaixo para entrar na lista.';
+    copyEl.textContent = MESSAGES.ready;
     confirmBtn.hidden = false;
   } catch {
-    copyEl.textContent = 'Não foi possível verificar agora. Tente novamente em instantes.';
+    copyEl.textContent = MESSAGES.checkingError;
     resendToggle.hidden = false;
   }
 }
@@ -62,18 +70,18 @@ confirmBtn?.addEventListener('click', async () => {
     const data = await res.json().catch(() => ({}));
 
     if (!res.ok) {
-      setStatus('error', data.message || 'Este link não está mais disponível. Solicite uma nova confirmação.');
+      setStatus('error', data.message || MESSAGES.invalidLink);
       resendToggle.hidden = false;
       confirmBtn.hidden = true;
       return;
     }
 
-    copyEl.textContent = data.message || 'Você está na lista! Quando chegar a sua vez, enviaremos seu convite.';
-    setStatus('success', 'Pré-cadastro confirmado.');
+    copyEl.textContent = data.message || MESSAGES.confirmed;
+    setStatus('success', 'Inscrição confirmada.');
     confirmBtn.hidden = true;
     sharePanel.hidden = false;
   } catch {
-    setStatus('error', 'Não foi possível concluir agora. Tente novamente em instantes.');
+    setStatus('error', MESSAGES.failure);
   } finally {
     confirmBtn.disabled = false;
     if (labelSpan) labelSpan.textContent = previous;
@@ -97,16 +105,16 @@ resendForm?.addEventListener('submit', async (event) => {
     });
     const data = await res.json().catch(() => ({}));
     if (!res.ok) {
-      setStatus('error', data.message || 'Não foi possível concluir agora. Tente novamente em instantes.');
+      setStatus('error', data.message || MESSAGES.failure);
       return;
     }
     setStatus(
       'success',
       data.message ||
-        'Confira sua caixa de entrada! Se necessário, enviaremos um e-mail para confirmar seu pré-cadastro.',
+        'Dá uma olhada no seu e-mail. Se a inscrição precisar de confirmação, as instruções vão chegar por lá.',
     );
   } catch {
-    setStatus('error', 'Não foi possível concluir agora. Tente novamente em instantes.');
+    setStatus('error', MESSAGES.failure);
   }
 });
 

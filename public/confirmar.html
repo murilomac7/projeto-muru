@@ -3,47 +3,44 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Confirmar pré-cadastro — Projeto Muru</title>
+    <title>Confirmar inscrição — Projeto Muru</title>
     <meta name="robots" content="noindex, nofollow" />
     <meta name="description" content="Confirme seu e-mail para entrar na lista de espera do Projeto Muru." />
-    <meta name="theme-color" content="#12151A" />
+    <meta name="theme-color" content="#6943A5" />
     <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,650;9..144,700&family=Manrope:wght@400;500;600;700&display=swap"
       rel="stylesheet"
     />
     <link rel="stylesheet" href="/styles.css" />
   </head>
   <body>
     <a class="skip-link" href="#conteudo">Ir para o conteúdo</a>
-    <div class="grain" aria-hidden="true"></div>
 
-    <div class="shell">
+    <div class="frame">
       <header class="topbar">
-        <a class="privacy-link" href="/" style="font-family: var(--font-display); font-weight: 800; letter-spacing: -0.04em; font-size: 1.2rem; color: inherit; text-decoration: none;">
-          projeto muru<span style="color: var(--accent)">.</span>
-        </a>
+        <a class="brand" href="/">projeto muru<span>.</span></a>
         <p class="stage">Confirmação</p>
       </header>
 
       <main id="conteudo" class="simple-page">
-        <h1>Confirme seu pré-cadastro</h1>
+        <h1>Confirme seu e-mail</h1>
         <p>
-          Para entrar na lista, confirme que este e-mail é seu. Esta página não confirma automaticamente —
-          é você quem decide.
+          Para entrar na lista, confirme que este endereço é seu. A confirmação só acontece quando você
+          clicar no botão abaixo.
         </p>
 
         <div class="confirm-card">
           <p id="confirm-copy">Verificando seu link…</p>
           <div id="confirm-status" class="status" role="status" aria-live="polite" hidden></div>
-          <div class="share-actions" style="margin-top: 1rem">
+          <div class="share-actions">
             <button class="btn" id="confirm-btn" type="button" hidden style="width: auto; min-width: 14rem">
               <span>Confirmar meu e-mail</span>
               <span class="btn-arrow" aria-hidden="true">→</span>
             </button>
-            <button class="btn btn-ghost" id="resend-toggle" type="button" hidden>Pedir novo link</button>
+            <button class="btn btn-ghost" id="resend-toggle" type="button" hidden>Pedir nova confirmação</button>
           </div>
 
           <form id="resend-form" hidden style="margin-top: 1rem">
@@ -51,13 +48,17 @@
               <label for="resend-email">Seu e-mail</label>
               <input id="resend-email" name="email" type="email" autocomplete="email" required maxlength="254" />
             </div>
-            <button class="btn" type="submit"><span>Reenviar confirmação</span><span class="btn-arrow" aria-hidden="true">→</span></button>
+            <button class="btn" type="submit">
+              <span>Reenviar confirmação</span>
+              <span class="btn-arrow" aria-hidden="true">→</span>
+            </button>
           </form>
 
           <div id="share-panel" class="share-panel" hidden>
-            <p>Você está na lista. Se quiser, chama amigos para o pré-cadastro.</p>
+            <p class="share-title">Tem alguém que ia gostar disso?</p>
+            <p>Manda a página pra essa pessoa também.</p>
             <div class="share-actions">
-              <button class="btn btn-ghost" id="share-btn" type="button">Compartilhar</button>
+              <button class="btn btn-ghost" id="share-btn" type="button">Compartilhar a página</button>
               <button class="btn btn-ghost" id="copy-btn" type="button">Copiar link</button>
             </div>
           </div>
@@ -65,7 +66,7 @@
       </main>
 
       <footer class="site-footer">
-        <p><a href="/">Voltar ao início</a></p>
+        <p><a href="/">Voltar</a></p>
         <p><a href="/privacidade.html">Privacidade</a></p>
       </footer>
     </div>

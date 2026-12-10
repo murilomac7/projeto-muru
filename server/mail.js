@@ -30,25 +30,28 @@ function escapeHtml(value) {
 }
 
 export function buildConfirmationEmail({ confirmUrl }) {
-  const subject = 'Confirme seu pré-cadastro no Projeto Muru';
+  const subject = 'Só falta confirmar seu e-mail';
   const text = [
-    'Oi! Que bom ter você por aqui.',
+    'Oi!',
     '',
-    'O Projeto Muru está nascendo para trazer as pessoas de volta ao centro das redes sociais. Confirme seu e-mail para entrar na lista de espera e receber seu convite quando chegar a sua vez.',
+    'Falta só um passo para entrar na lista de espera do Projeto Muru: confirmar seu e-mail.',
     '',
     `Confirmar meu e-mail: ${confirmUrl}`,
     '',
-    'Se você não solicitou este pré-cadastro, pode ignorar esta mensagem.',
+    'Quando chegar a sua vez de entrar na rede, a gente avisa por aqui.',
+    '',
+    'Se não foi você quem pediu a inscrição, pode ignorar este e-mail.',
     '',
     'Até breve,',
     'Projeto Muru',
   ].join('\n');
 
   const html = `
-    <p>Oi! Que bom ter você por aqui.</p>
-    <p>O Projeto Muru está nascendo para trazer as pessoas de volta ao centro das redes sociais. Confirme seu e-mail para entrar na lista de espera e receber seu convite quando chegar a sua vez.</p>
+    <p>Oi!</p>
+    <p>Falta só um passo para entrar na lista de espera do Projeto Muru: confirmar seu e-mail.</p>
     <p><a href="${escapeHtml(confirmUrl)}"><strong>Confirmar meu e-mail</strong></a></p>
-    <p>Se você não solicitou este pré-cadastro, pode ignorar esta mensagem.</p>
+    <p>Quando chegar a sua vez de entrar na rede, a gente avisa por aqui.</p>
+    <p>Se não foi você quem pediu a inscrição, pode ignorar este e-mail.</p>
     <p>Até breve,<br>Projeto Muru</p>
   `.trim();
 
@@ -59,7 +62,6 @@ export async function sendMail({ to, subject, text, html }) {
   const transport = createTransport();
 
   if (!transport) {
-    // Sem SMTP: persiste o cadastro normalmente e registra o conteúdo para operação manual.
     console.info('[muru][mail-skipped-no-smtp]', { to, subject, text });
     return { delivered: false, simulated: true };
   }
