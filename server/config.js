@@ -7,6 +7,13 @@ function bool(value, fallback = false) {
   return ['1', 'true', 'yes', 'on'].includes(String(value).toLowerCase());
 }
 
+function firstDefined(...values) {
+  for (const value of values) {
+    if (value !== undefined && value !== '') return value;
+  }
+  return '';
+}
+
 const nodeEnv = process.env.NODE_ENV || 'development';
 const databaseUrl = process.env.DATABASE_URL || process.env.DATABASE_PRIVATE_URL || '';
 const allowMemory = bool(process.env.ALLOW_MEMORY_STORE, false);
@@ -16,12 +23,27 @@ export const CONSENT_VERSION = process.env.CONSENT_VERSION || '2026-12-10-v1';
 export const UPDATES_CONSENT_VERSION = process.env.UPDATES_CONSENT_VERSION || '2026-12-10-updates-v1';
 export const NAME_CONSENT_VERSION = process.env.NAME_CONSENT_VERSION || '2026-12-10-name-v1';
 
+const smtpFromAddress = firstDefined(
+  process.env.SMTP_FROM,
+  process.env.SMTP_USER,
+  'convites@macode.tech',
+);
+const smtpFromName = firstDefined(process.env.SMTP_FROM_NAME, 'Projeto Muru');
+const privacyEmail = firstDefined(
+  process.env.PRIVACY_EMAIL,
+  process.env.PRIVACY_CONTACT_EMAIL,
+  'privacidade@macode.tech',
+);
+
 export const config = {
   port: Number(process.env.PORT) || 3000,
   nodeEnv,
   devMode,
   allowMemory,
-  publicBaseUrl: (process.env.PUBLIC_BASE_URL || `http://localhost:${process.env.PORT || 3000}`).replace(/\/$/, ''),
+  publicBaseUrl: (process.env.PUBLIC_BASE_URL || `http://localhost:${process.env.PORT || 3000}`).replace(
+    /\/$/,
+    '',
+  ),
   databaseUrl,
   waitlistEnabled: bool(process.env.WAITLIST_ENABLED, true),
   mail: {
@@ -29,9 +51,22 @@ export const config = {
     port: Number(process.env.SMTP_PORT) || 465,
     secure: bool(process.env.SMTP_SECURE, true),
     user: process.env.SMTP_USER || '',
-    pass: process.env.SMTP_PASS || '',
-    from: process.env.MAIL_FROM || 'Projeto Muru <privacidade@macode.tech>',
-    replyTo: process.env.MAIL_REPLY_TO || process.env.PRIVACY_CONTACT_EMAIL || 'privacidade@macode.tech',
+    pass: firstDefined(process.env.SMTP_PASSWORD, process.env.SMTP_PASS),
+    fromAddress: smtpFromAddress,
+    fromName: smtpFromName,
+    from: `${smtpFromName} <${smtpFromAddress}>`,
+    replyTo: firstDefined(process.env.MAIL_REPLY_TO, privacyEmail),
+    maxAttempts: Number(process.env.MAIL_MAX_ATTEMPTS) || 5,
+    retryBaseMs: Number(process.env.MAIL_RETRY_BASE_MS) || 30_000,
+    retryMaxMs: Number(process.env.MAIL_RETRY_MAX_MS) || 30 * 60 * 1000,
+    workerIntervalMs: Number(process.env.MAIL_WORKER_INTERVAL_MS) || 10_000,
+    batchSize: Number(process.env.MAIL_BATCH_SIZE) || 10,
+    maxPerMinute: Number(process.env.MAIL_MAX_PER_MINUTE) || 20,
+    perRecipientWindowMs: Number(process.env.MAIL_RECIPIENT_WINDOW_MS) || 24 * 60 * 60 * 1000,
+    maxConfirmPerWindow: Number(process.env.MAIL_MAX_CONFIRM_PER_WINDOW) || 3,
+    maxInvitePerWindow: Number(process.env.MAIL_MAX_INVITE_PER_WINDOW) || 1,
+    maxGenericPerWindow: Number(process.env.MAIL_MAX_GENERIC_PER_WINDOW) || 5,
+    minResendIntervalMs: Number(process.env.MAIL_MIN_RESEND_INTERVAL_MS) || 2 * 60 * 1000,
   },
   privacy: {
     brandName: process.env.PRIVACY_BRAND_NAME || 'MACODE',
@@ -39,10 +74,13 @@ export const config = {
       process.env.PRIVACY_CONTROLLER_NAME ||
       'MURILO MOURA MACEDO DESENVOLVIMENTO DE SOFTWARE LTDA',
     controllerCnpj: process.env.PRIVACY_CONTROLLER_CNPJ || '60.305.641/0001-86',
-    contactEmail: process.env.PRIVACY_CONTACT_EMAIL || 'privacidade@macode.tech',
+    contactEmail: privacyEmail,
     noticeVersion: process.env.PRIVACY_NOTICE_VERSION || CONSENT_VERSION,
     lastUpdated: process.env.PRIVACY_LAST_UPDATED || '10/12/2026',
-    mailProviderNote: process.env.PRIVACY_MAIL_PROVIDER_NOTE || '',
+    mailProvider: 'Hostinger',
+    mailProviderNote:
+      process.env.PRIVACY_MAIL_PROVIDER_NOTE ||
+      'Envio de e-mails via SMTP autenticado Hostinger (SSL/TLS, porta 465), remetente convites@macode.tech.',
   },
   retention: {
     pendingDays: Number(process.env.RETENTION_PENDING_DAYS) || 30,
@@ -57,6 +95,7 @@ export const config = {
   rateLimitMax: Number(process.env.RATE_LIMIT_MAX) || 20,
   cleanupIntervalMs: Number(process.env.CLEANUP_INTERVAL_MS) || 24 * 60 * 60 * 1000,
   cleanupSecret: process.env.CLEANUP_SECRET || '',
+  inviteSecret: firstDefined(process.env.INVITE_SECRET, process.env.CLEANUP_SECRET),
 };
 
 export function assertProductionReady() {

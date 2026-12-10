@@ -8,7 +8,13 @@ import {
   config,
 } from './config.js';
 import { isValidEmail, normalizeEmail } from './db.js';
-import { buildConfirmationEmail, mailReady, sendMail } from './mail.js';
+import {
+  canSendMail,
+  enqueueCancellationMail,
+  enqueueConfirmationMail,
+  enqueueInviteMail,
+  mailReady,
+} from './mail.js';
 
 function hashToken(token) {
   return crypto.createHash('sha256').update(token).digest('hex');
@@ -62,6 +68,11 @@ async function issueConfirmationMail(store, entry) {
     return { sent: false, reason: 'smtp_unavailable' };
   }
 
+  const gate = await canSendMail(store, { entryId: entry.id, kind: 'confirm' });
+  if (!gate.allowed) {
+    return { sent: false, reason: gate.reason };
+  }
+
   await store.invalidateTokens(entry.id, 'confirm');
   await store.invalidateTokens(entry.id, 'cancel');
 
@@ -83,9 +94,45 @@ async function issueConfirmationMail(store, entry) {
 
   const confirmUrl = `${config.publicBaseUrl}/confirmar?token=${encodeURIComponent(confirmRaw)}`;
   const cancelUrl = `${config.publicBaseUrl}/sair?token=${encodeURIComponent(cancelRaw)}`;
-  const content = buildConfirmationEmail({ confirmUrl, cancelUrl });
-  await sendMail({ to: entry.email, ...content });
-  return { sent: true };
+  return enqueueConfirmationMail(store, entry, { confirmUrl, cancelUrl });
+}
+
+async function ensureCancelToken(store, entry) {
+  const cancelRaw = createRawToken();
+  await store.createToken({
+    entryId: entry.id,
+    purpose: 'cancel',
+    tokenHash: hashToken(cancelRaw),
+    expiresAt: cancelTokenExpiryIso(),
+  });
+  return `${config.publicBaseUrl}/sair?token=${encodeURIComponent(cancelRaw)}`;
+}
+
+export async function sendInviteToEntry(store, entry, { inviteUrl } = {}) {
+  if (!mailReady()) return { sent: false, reason: 'smtp_unavailable' };
+  if (!inviteUrl || typeof inviteUrl !== 'string') {
+    return { sent: false, reason: 'invite_url_required' };
+  }
+  if (!entry || entry.status === 'cancelled') return { sent: false, reason: 'not_eligible' };
+  if (!['confirmed', 'invited'].includes(entry.status)) {
+    return { sent: false, reason: 'not_confirmed' };
+  }
+
+  const gate = await canSendMail(store, { entryId: entry.id, kind: 'invite' });
+  if (!gate.allowed) {
+    return { sent: false, reason: gate.reason };
+  }
+
+  const cancelUrl = await ensureCancelToken(store, entry);
+  const result = await enqueueInviteMail(store, entry, {
+    inviteUrl,
+    cancelUrl,
+  });
+
+  if (result.sent) {
+    await store.markInvited(entry.id);
+  }
+  return result;
 }
 
 export function createWaitlistRouter(store) {
@@ -306,8 +353,17 @@ export function createWaitlistRouter(store) {
         });
       }
 
+      const entry = await store.findById(record.entryId);
       await store.cancelEntry(record.entryId);
       await store.invalidateTokens(record.entryId);
+
+      if (entry && mailReady()) {
+        try {
+          await enqueueCancellationMail(store, entry);
+        } catch (mailError) {
+          console.error('[muru] cancel mail error', mailError.message);
+        }
+      }
 
       return res.json({
         status: 'cancelled',

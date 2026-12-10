@@ -3,12 +3,14 @@ import { fileURLToPath } from 'node:url';
 import express from 'express';
 import helmet from 'helmet';
 import { assertProductionReady, config, smtpConfigured } from './config.js';
-import { createStore } from './db.js';
+import { createStore, isValidEmail, normalizeEmail } from './db.js';
+import { processMailQueue, startMailWorker } from './mail.js';
 import { startRetentionScheduler } from './retention.js';
 import {
   createCancelPeekHandler,
   createConfirmPeekHandler,
   createWaitlistRouter,
+  sendInviteToEntry,
 } from './waitlist.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -19,6 +21,7 @@ assertProductionReady();
 const store = await createStore();
 await store.migrate?.();
 const retention = startRetentionScheduler(store);
+const mailWorker = startMailWorker(store);
 
 const app = express();
 
@@ -78,13 +81,63 @@ app.get('/api/privacy-meta', (_req, res) => {
   });
 });
 
-app.post('/api/internal/cleanup', async (req, res) => {
-  if (!config.cleanupSecret || req.get('x-cleanup-secret') !== config.cleanupSecret) {
-    return res.status(401).json({ error: 'unauthorized' });
+function requireInternalSecret(req, res) {
+  const secret = config.inviteSecret || config.cleanupSecret;
+  const provided = req.get('x-internal-secret') || req.get('x-cleanup-secret') || req.get('x-invite-secret');
+  if (!secret || provided !== secret) {
+    res.status(401).json({ error: 'unauthorized' });
+    return false;
   }
+  return true;
+}
+
+app.post('/api/internal/cleanup', async (req, res) => {
+  if (!requireInternalSecret(req, res)) return;
   const dryRun = req.body?.dryRun === true;
   const result = await retention.run({ dryRun });
   return res.json(result);
+});
+
+app.post('/api/internal/mail/process', async (req, res) => {
+  if (!requireInternalSecret(req, res)) return;
+  const result = await processMailQueue({
+    limit: Number(req.body?.limit) || config.mail.batchSize,
+  });
+  return res.json(result);
+});
+
+app.post('/api/internal/invites', async (req, res) => {
+  if (!requireInternalSecret(req, res)) return;
+
+  const inviteUrl = req.body?.inviteUrl;
+  if (!inviteUrl || typeof inviteUrl !== 'string') {
+    return res.status(400).json({ error: 'invite_url_required' });
+  }
+
+  const entryIds = Array.isArray(req.body?.entryIds) ? req.body.entryIds : [];
+  const emails = Array.isArray(req.body?.emails) ? req.body.emails : [];
+  const results = [];
+
+  for (const id of entryIds.slice(0, 50)) {
+    const entry = await store.findById(id);
+    const outcome = await sendInviteToEntry(store, entry, { inviteUrl });
+    results.push({ entryId: id, ...outcome });
+  }
+
+  for (const email of emails.slice(0, 50)) {
+    if (!isValidEmail(email)) {
+      results.push({ email, sent: false, reason: 'invalid_email' });
+      continue;
+    }
+    const entry = await store.findByNormalizedEmail(normalizeEmail(email));
+    const outcome = await sendInviteToEntry(store, entry, { inviteUrl });
+    results.push({ email, entryId: entry?.id || null, ...outcome });
+  }
+
+  return res.json({
+    queued: results.filter((r) => r.sent).length,
+    results,
+  });
 });
 
 app.get('/api/waitlist/confirm-peek', createConfirmPeekHandler(store));
@@ -122,5 +175,7 @@ app.listen(config.port, '0.0.0.0', () => {
   console.info(`[muru] ouvindo em 0.0.0.0:${config.port}`);
   console.info(`[muru] WAITLIST_ENABLED=${config.waitlistEnabled}`);
   console.info(`[muru] SMTP=${smtpConfigured()}`);
+  console.info(`[muru] MAIL_FROM=${config.mail.from}`);
   console.info(`[muru] PUBLIC_BASE_URL=${config.publicBaseUrl}`);
+  void mailWorker;
 });

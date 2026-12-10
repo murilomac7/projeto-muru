@@ -86,11 +86,33 @@ function mapToken(row) {
   };
 }
 
+function mapMailJob(row) {
+  if (!row) return null;
+  return {
+    id: row.id,
+    entryId: row.entry_id ?? row.entryId ?? null,
+    kind: row.kind,
+    toEmail: row.to_email ?? row.toEmail,
+    subject: row.subject,
+    textBody: row.text_body ?? row.textBody,
+    htmlBody: row.html_body ?? row.htmlBody,
+    status: row.status,
+    attempts: row.attempts,
+    maxAttempts: row.max_attempts ?? row.maxAttempts,
+    nextAttemptAt: row.next_attempt_at ?? row.nextAttemptAt,
+    lastError: row.last_error ?? row.lastError ?? null,
+    createdAt: row.created_at ?? row.createdAt,
+    updatedAt: row.updated_at ?? row.updatedAt,
+    sentAt: row.sent_at ?? row.sentAt ?? null,
+  };
+}
+
 class MemoryStore {
   constructor() {
     this.byId = new Map();
     this.idByEmail = new Map();
     this.tokens = new Map();
+    this.mailJobs = new Map();
   }
 
   async migrate() {}
@@ -275,12 +297,72 @@ class MemoryStore {
     return entry;
   }
 
+  async markInvited(entryId) {
+    const entry = this.byId.get(entryId);
+    if (!entry || entry.status === 'cancelled') return entry || null;
+    const invitedAt = entry.invitedAt || nowIso();
+    entry.status = 'invited';
+    entry.invitedAt = invitedAt;
+    const afterInvite = addDays(invitedAt, config.retention.afterInviteDays);
+    const maxConfirmed = addMonths(entry.confirmedAt || invitedAt, config.retention.confirmedMaxMonths);
+    entry.expiresAt = (afterInvite < maxConfirmed ? afterInvite : maxConfirmed).toISOString();
+    entry.updatedAt = nowIso();
+    return entry;
+  }
+
   async invalidateTokens(entryId, purpose) {
     for (const token of this.tokens.values()) {
       if (token.entryId === entryId && (!purpose || token.purpose === purpose) && !token.consumedAt) {
         token.consumedAt = nowIso();
       }
     }
+  }
+
+  async enqueueMailJob(job) {
+    this.mailJobs.set(job.id, { ...job });
+    return job;
+  }
+
+  async updateMailJob(job) {
+    this.mailJobs.set(job.id, { ...job });
+    return job;
+  }
+
+  async getMailJob(id) {
+    return this.mailJobs.get(id) || null;
+  }
+
+  async claimMailJobs(limit) {
+    const now = Date.now();
+    const pending = [...this.mailJobs.values()]
+      .filter((job) => job.status === 'pending' && new Date(job.nextAttemptAt).getTime() <= now)
+      .sort((a, b) => new Date(a.nextAttemptAt) - new Date(b.nextAttemptAt))
+      .slice(0, limit);
+    for (const job of pending) {
+      job.status = 'processing';
+      job.updatedAt = nowIso();
+      this.mailJobs.set(job.id, job);
+    }
+    return pending;
+  }
+
+  async countRecentMailJobs(entryId, kind, windowMs) {
+    const since = Date.now() - windowMs;
+    let count = 0;
+    for (const job of this.mailJobs.values()) {
+      if (job.entryId !== entryId || job.kind !== kind) continue;
+      if (new Date(job.createdAt).getTime() >= since) count += 1;
+    }
+    return count;
+  }
+
+  async latestMailJobAt(entryId, kind) {
+    let latest = null;
+    for (const job of this.mailJobs.values()) {
+      if (job.entryId !== entryId || job.kind !== kind) continue;
+      if (!latest || new Date(job.createdAt) > new Date(latest)) latest = job.createdAt;
+    }
+    return latest;
   }
 
   async runRetentionCleanup({ dryRun = false } = {}) {
@@ -296,12 +378,15 @@ class MemoryStore {
         entry.cancelledAt &&
         now - new Date(entry.cancelledAt).getTime() > config.retention.cancelledGraceDays * 86400000;
 
-      if ((entry.status === 'pending' && expired) || cancelledOld || (entry.status === 'confirmed' && expired)) {
+      if ((entry.status === 'pending' && expired) || cancelledOld || (entry.status === 'confirmed' && expired) || (entry.status === 'invited' && expired)) {
         if (!dryRun) {
           this.byId.delete(id);
           this.idByEmail.delete(entry.emailNormalized);
           for (const [tid, token] of [...this.tokens.entries()]) {
             if (token.entryId === id) this.tokens.delete(tid);
+          }
+          for (const [jid, job] of [...this.mailJobs.entries()]) {
+            if (job.entryId === id) this.mailJobs.delete(jid);
           }
         }
         if (entry.status === 'pending') deletedPending += 1;
@@ -399,6 +484,31 @@ class PostgresStore {
       ALTER TABLE waitlist_entries
         ADD CONSTRAINT waitlist_entries_status_check
         CHECK (status IN ('pending', 'confirmed', 'invited', 'cancelled', 'unsubscribed'));
+    `);
+
+    await this.pool.query(`
+      CREATE TABLE IF NOT EXISTS mail_outbox (
+        id UUID PRIMARY KEY,
+        entry_id UUID REFERENCES waitlist_entries(id) ON DELETE SET NULL,
+        kind TEXT NOT NULL,
+        to_email TEXT NOT NULL,
+        subject TEXT NOT NULL,
+        text_body TEXT NOT NULL,
+        html_body TEXT NOT NULL,
+        status TEXT NOT NULL,
+        attempts INT NOT NULL DEFAULT 0,
+        max_attempts INT NOT NULL DEFAULT 5,
+        next_attempt_at TIMESTAMPTZ NOT NULL,
+        last_error TEXT,
+        created_at TIMESTAMPTZ NOT NULL,
+        updated_at TIMESTAMPTZ NOT NULL,
+        sent_at TIMESTAMPTZ
+      );
+
+      CREATE INDEX IF NOT EXISTS mail_outbox_pending_idx
+        ON mail_outbox (status, next_attempt_at);
+      CREATE INDEX IF NOT EXISTS mail_outbox_entry_kind_idx
+        ON mail_outbox (entry_id, kind, created_at DESC);
     `);
   }
 
@@ -654,6 +764,149 @@ class PostgresStore {
       [entryId],
     );
     return mapRow(rows[0]);
+  }
+
+  async markInvited(entryId) {
+    const afterInviteDays = config.retention.afterInviteDays;
+    const maxMonths = config.retention.confirmedMaxMonths;
+    const { rows } = await this.pool.query(
+      `UPDATE waitlist_entries
+       SET status = CASE WHEN status = 'cancelled' THEN status ELSE 'invited' END,
+           invited_at = CASE WHEN status = 'cancelled' THEN invited_at ELSE COALESCE(invited_at, NOW()) END,
+           expires_at = CASE
+             WHEN status = 'cancelled' THEN expires_at
+             ELSE LEAST(
+               NOW() + ($2::text || ' days')::interval,
+               COALESCE(confirmed_at, NOW()) + ($3::text || ' months')::interval
+             )
+           END,
+           updated_at = NOW()
+       WHERE id = $1
+       RETURNING *`,
+      [entryId, String(afterInviteDays), String(maxMonths)],
+    );
+    return mapRow(rows[0]);
+  }
+
+  async enqueueMailJob(job) {
+    await this.pool.query(
+      `INSERT INTO mail_outbox (
+         id, entry_id, kind, to_email, subject, text_body, html_body,
+         status, attempts, max_attempts, next_attempt_at, last_error,
+         created_at, updated_at, sent_at
+       ) VALUES (
+         $1,$2,$3,$4,$5,$6,$7,
+         $8,$9,$10,$11,$12,
+         $13,$14,$15
+       )`,
+      [
+        job.id,
+        job.entryId,
+        job.kind,
+        job.toEmail,
+        job.subject,
+        job.textBody,
+        job.htmlBody,
+        job.status,
+        job.attempts,
+        job.maxAttempts,
+        job.nextAttemptAt,
+        job.lastError,
+        job.createdAt,
+        job.updatedAt,
+        job.sentAt,
+      ],
+    );
+    return job;
+  }
+
+  async updateMailJob(job) {
+    await this.pool.query(
+      `UPDATE mail_outbox
+       SET status = $2,
+           attempts = $3,
+           max_attempts = $4,
+           next_attempt_at = $5,
+           last_error = $6,
+           updated_at = $7,
+           sent_at = $8
+       WHERE id = $1`,
+      [
+        job.id,
+        job.status,
+        job.attempts,
+        job.maxAttempts,
+        job.nextAttemptAt,
+        job.lastError,
+        job.updatedAt,
+        job.sentAt,
+      ],
+    );
+    return job;
+  }
+
+  async getMailJob(id) {
+    const { rows } = await this.pool.query('SELECT * FROM mail_outbox WHERE id = $1 LIMIT 1', [id]);
+    return mapMailJob(rows[0]);
+  }
+
+  async claimMailJobs(limit) {
+    const client = await this.pool.connect();
+    try {
+      await client.query('BEGIN');
+      const { rows } = await client.query(
+        `SELECT * FROM mail_outbox
+         WHERE status = 'pending' AND next_attempt_at <= NOW()
+         ORDER BY next_attempt_at ASC
+         FOR UPDATE SKIP LOCKED
+         LIMIT $1`,
+        [limit],
+      );
+
+      const claimed = [];
+      for (const row of rows) {
+        const { rows: updated } = await client.query(
+          `UPDATE mail_outbox
+           SET status = 'processing', updated_at = NOW()
+           WHERE id = $1
+           RETURNING *`,
+          [row.id],
+        );
+        claimed.push(mapMailJob(updated[0]));
+      }
+
+      await client.query('COMMIT');
+      return claimed;
+    } catch (error) {
+      await client.query('ROLLBACK');
+      throw error;
+    } finally {
+      client.release();
+    }
+  }
+
+  async countRecentMailJobs(entryId, kind, windowMs) {
+    const { rows } = await this.pool.query(
+      `SELECT COUNT(*)::int AS count
+       FROM mail_outbox
+       WHERE entry_id = $1
+         AND kind = $2
+         AND created_at >= NOW() - ($3::text || ' milliseconds')::interval`,
+      [entryId, kind, String(windowMs)],
+    );
+    return rows[0]?.count || 0;
+  }
+
+  async latestMailJobAt(entryId, kind) {
+    const { rows } = await this.pool.query(
+      `SELECT created_at
+       FROM mail_outbox
+       WHERE entry_id = $1 AND kind = $2
+       ORDER BY created_at DESC
+       LIMIT 1`,
+      [entryId, kind],
+    );
+    return rows[0]?.created_at || null;
   }
 
   async invalidateTokens(entryId, purpose) {

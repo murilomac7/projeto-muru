@@ -9,7 +9,7 @@ Landing de pré-cadastro para a futura rede social. Nesta fase **não há** logi
 - Frontend estático (`public/`)
 - API Node/Express (`server/`)
 - PostgreSQL para persistência da waitlist
-- SMTP (Hostinger) para double opt-in
+- SMTP Hostinger (`convites@macode.tech`) com fila, retries e templates HTML
 - Fontes Fraunces/Manrope hospedadas localmente (sem Google Fonts)
 
 ## Local
@@ -34,8 +34,8 @@ DATABASE_URL=postgresql://... npm run dev
 1. Serviço web + plugin Postgres
 2. Variável `DATABASE_URL` apontando para o Postgres
 3. `PUBLIC_BASE_URL=https://muru.macode.tech`
-4. SMTP Hostinger com `SMTP_USER` / `SMTP_PASS` / `MAIL_FROM` em `privacidade@macode.tech`
-5. `PRIVACY_CONTACT_EMAIL=privacidade@macode.tech`
+4. SMTP Hostinger com `SMTP_USER=convites@macode.tech`, `SMTP_PASSWORD`, `SMTP_FROM`, `SMTP_FROM_NAME`
+5. `PRIVACY_EMAIL=privacidade@macode.tech`
 6. Deploy via GitHub ou `railway up`
 
 ### DNS do subdomínio `muru.macode.tech`
@@ -63,6 +63,8 @@ Aguarde a propagação e a emissão do certificado SSL no Railway.
 | `GET` | `/api/privacy-meta` | Metadados da política |
 | `GET` | `/api/health` | Saúde |
 | `POST` | `/api/internal/cleanup` | Limpeza de retenção (requer segredo) |
+| `POST` | `/api/internal/mail/process` | Processa fila de e-mails (requer segredo) |
+| `POST` | `/api/internal/invites` | Enfileira convites futuros `{ inviteUrl, entryIds?\|emails? }` |
 
 ## Privacidade
 
