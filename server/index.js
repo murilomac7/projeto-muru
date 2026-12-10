@@ -2,9 +2,14 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import express from 'express';
 import helmet from 'helmet';
-import { assertProductionReady, config } from './config.js';
+import { assertProductionReady, config, smtpConfigured } from './config.js';
 import { createStore } from './db.js';
-import { createConfirmPeekHandler, createWaitlistRouter } from './waitlist.js';
+import { startRetentionScheduler } from './retention.js';
+import {
+  createCancelPeekHandler,
+  createConfirmPeekHandler,
+  createWaitlistRouter,
+} from './waitlist.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const publicDir = path.join(__dirname, '..', 'public');
@@ -13,6 +18,7 @@ assertProductionReady();
 
 const store = await createStore();
 await store.migrate?.();
+const retention = startRetentionScheduler(store);
 
 const app = express();
 
@@ -26,8 +32,8 @@ app.use(
       directives: {
         'default-src': ["'self'"],
         'script-src': ["'self'"],
-        'style-src': ["'self'", 'https://fonts.googleapis.com'],
-        'font-src': ["'self'", 'https://fonts.gstatic.com', 'data:'],
+        'style-src': ["'self'"],
+        'font-src': ["'self'", 'data:'],
         'img-src': ["'self'", 'data:'],
         'connect-src': ["'self'"],
         'frame-ancestors': ["'none'"],
@@ -39,7 +45,7 @@ app.use(
   }),
 );
 
-app.use(express.json({ limit: '16kb' }));
+app.use(express.json({ limit: '32kb' }));
 
 if (config.corsOrigin) {
   app.use((req, res, next) => {
@@ -55,7 +61,8 @@ app.get('/api/health', (_req, res) => {
   res.json({
     ok: true,
     service: 'projeto-muru-waitlist',
-    devMode: config.devMode,
+    waitlistEnabled: config.waitlistEnabled,
+    smtpConfigured: smtpConfigured(),
   });
 });
 
@@ -65,13 +72,23 @@ app.get('/api/privacy-meta', (_req, res) => {
     controllerName: config.privacy.controllerName,
     controllerCnpj: config.privacy.controllerCnpj,
     contactEmail: config.privacy.contactEmail,
-    retentionNote: config.privacy.retentionNote,
     noticeVersion: config.privacy.noticeVersion,
     lastUpdated: config.privacy.lastUpdated,
+    waitlistEnabled: config.waitlistEnabled,
   });
 });
 
+app.post('/api/internal/cleanup', async (req, res) => {
+  if (!config.cleanupSecret || req.get('x-cleanup-secret') !== config.cleanupSecret) {
+    return res.status(401).json({ error: 'unauthorized' });
+  }
+  const dryRun = req.body?.dryRun === true;
+  const result = await retention.run({ dryRun });
+  return res.json(result);
+});
+
 app.get('/api/waitlist/confirm-peek', createConfirmPeekHandler(store));
+app.get('/api/waitlist/cancel-peek', createCancelPeekHandler(store));
 app.use('/api/waitlist', createWaitlistRouter(store));
 
 app.get('/privacidade.html', (_req, res) => {
@@ -87,7 +104,7 @@ app.use(
   express.static(publicDir, {
     extensions: ['html'],
     setHeaders(res, filePath) {
-      if (filePath.endsWith('confirmar.html')) {
+      if (filePath.endsWith('confirmar.html') || filePath.endsWith('sair.html')) {
         res.setHeader('X-Robots-Tag', 'noindex, nofollow');
       }
     },
@@ -103,6 +120,7 @@ app.use((req, res) => {
 
 app.listen(config.port, '0.0.0.0', () => {
   console.info(`[muru] ouvindo em 0.0.0.0:${config.port}`);
-  console.info(`[muru] DEV_MODE=${config.devMode}`);
+  console.info(`[muru] WAITLIST_ENABLED=${config.waitlistEnabled}`);
+  console.info(`[muru] SMTP=${smtpConfigured()}`);
   console.info(`[muru] PUBLIC_BASE_URL=${config.publicBaseUrl}`);
 });

@@ -11,11 +11,11 @@ const resendForm = document.getElementById('resend-form');
 const sharePanel = document.getElementById('share-panel');
 
 const MESSAGES = {
-  invalidLink: 'Este link não está mais disponível. Você pode pedir uma nova confirmação.',
+  invalidLink: 'Esse link não está mais disponível. Você pode pedir um novo.',
   ready: 'Encontramos sua inscrição. Confirme abaixo para entrar na lista.',
-  checkingError: 'Algo deu errado por aqui. Pode tentar de novo?',
-  confirmed: 'Você está na lista! Quando chegar a sua vez, o convite vai aparecer na sua caixa de entrada.',
-  failure: 'Algo deu errado por aqui. Pode tentar de novo?',
+  checkingError: 'Não conseguimos concluir agora. Tente novamente em instantes.',
+  confirmed: 'Pronto! Você está na lista. Quando chegar sua vez, a gente te avisa.',
+  failure: 'Não conseguimos concluir agora. Tente novamente em instantes.',
 };
 
 function setStatus(type, message) {
@@ -108,11 +108,7 @@ resendForm?.addEventListener('submit', async (event) => {
       setStatus('error', data.message || MESSAGES.failure);
       return;
     }
-    setStatus(
-      'success',
-      data.message ||
-        'Dá uma olhada no seu e-mail. Se a inscrição precisar de confirmação, as instruções vão chegar por lá.',
-    );
+    setStatus('success', data.message || 'Quase lá! Confira seu e-mail para confirmar sua inscrição.');
   } catch {
     setStatus('error', MESSAGES.failure);
   }

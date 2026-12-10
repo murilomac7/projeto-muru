@@ -17,12 +17,7 @@
     <meta name="twitter:title" content="E se a internet voltasse a ser divertida?" />
     <meta name="twitter:description" content="Uma nova rede social está nascendo. Faça parte desde o começo." />
     <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,650;9..144,700&family=Manrope:wght@400;500;600;700&display=swap"
-      rel="stylesheet"
-    />
+    <link rel="stylesheet" href="/assets/fonts.css" />
     <link rel="stylesheet" href="/styles.css" />
   </head>
   <body>
@@ -65,12 +60,13 @@
               required
               placeholder="voce@email.com"
             />
+            <p class="hint">Deixe seu e-mail. Quando chegar a hora de entrar, a gente te avisa.</p>
           </div>
 
-          <details class="extra-details">
-            <summary>+ Tem uma ideia de nome? (opcional)</summary>
+          <details class="extra-details" id="name-details">
+            <summary>+ Tem uma ideia de nome para essa rede? (opcional)</summary>
             <div class="field extra-field">
-              <label class="sr-only" for="name-suggestion">Tem uma ideia de nome? (opcional)</label>
+              <label class="sr-only" for="name-suggestion">Tem uma ideia de nome para essa rede?</label>
               <input
                 id="name-suggestion"
                 name="nameSuggestion"
@@ -81,30 +77,52 @@
                 aria-describedby="name-hint"
               />
               <p id="name-hint" class="hint">
-                Por enquanto, estamos chamando o projeto de Muru. Vai que você tem uma ideia melhor?
+                É opcional. Sua ideia poderá ajudar na escolha do nome. Evite incluir informações
+                pessoais na sugestão.
               </p>
+              <label class="check" id="consent-name-wrap" hidden>
+                <input id="consent-name" name="consentName" type="checkbox" />
+                <span>Autorizo o uso da minha sugestão de nome para avaliar ideias do projeto.</span>
+              </label>
             </div>
           </details>
 
-          <details class="extra-details">
+          <details class="extra-details" id="wish-details">
             <summary>+ Quer deixar uma sugestão? (opcional)</summary>
             <div class="field extra-field">
-              <label class="sr-only" for="wish-suggestion">Quer deixar uma sugestão? (opcional)</label>
+              <label class="sr-only" for="wish-suggestion">Quer deixar uma sugestão?</label>
               <textarea
                 id="wish-suggestion"
                 name="wishSuggestion"
                 maxlength="1000"
                 rows="4"
                 autocomplete="off"
-                placeholder="Ex.: quero algo bem nostálgico, reinventado, um jogo, comunidades, scrapbooks…"
+                placeholder="Ex.: quero algo bem nostálgico, reinventado, um jogo, comunidades…"
                 aria-describedby="wish-hint"
               ></textarea>
               <p id="wish-hint" class="hint">
-                Conta o que você gostaria de ver por aqui. Pode ser livre: o clima da rede, uma
-                funcionalidade, um jogo, o que fizer falta.
+                Conta o que você gostaria de ver por aqui. Evite incluir dados pessoais.
               </p>
+              <label class="check" id="consent-wish-wrap" hidden>
+                <input id="consent-wish" name="consentWish" type="checkbox" />
+                <span>Autorizo o uso da minha sugestão para orientar o desenvolvimento do projeto.</span>
+              </label>
             </div>
           </details>
+
+          <label class="check">
+            <input id="consent-waitlist" name="consentWaitlist" type="checkbox" required />
+            <span>
+              Quero entrar na lista de espera e autorizo o uso do meu e-mail para confirmar minha
+              inscrição e receber meu convite. Li a
+              <a href="/privacidade">Política de Privacidade</a>.
+            </span>
+          </label>
+
+          <label class="check">
+            <input id="consent-updates" name="consentUpdates" type="checkbox" />
+            <span>Também quero receber novidades sobre o Projeto Muru enquanto ele está sendo construído.</span>
+          </label>
 
           <div class="hp" aria-hidden="true">
             <label for="website">Website</label>
@@ -116,12 +134,7 @@
             <span class="btn-arrow" aria-hidden="true">→</span>
           </button>
 
-          <p class="cta-help">Deixe seu e-mail e avisamos quando chegar a sua vez de entrar.</p>
-
-          <p class="form-note">
-            Seu e-mail será usado para confirmar sua inscrição e enviar o convite.
-            <a href="/privacidade">Política de Privacidade</a>.
-          </p>
+          <p class="cta-help">Você pode sair da lista quando quiser.</p>
 
           <div id="form-status" class="status" role="status" aria-live="polite" hidden></div>
 

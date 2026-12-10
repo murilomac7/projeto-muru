@@ -5,6 +5,12 @@ const emailInput = document.getElementById('email');
 const nameInput = document.getElementById('name-suggestion');
 const wishInput = document.getElementById('wish-suggestion');
 const websiteInput = document.getElementById('website');
+const consentWaitlist = document.getElementById('consent-waitlist');
+const consentUpdates = document.getElementById('consent-updates');
+const consentName = document.getElementById('consent-name');
+const consentWish = document.getElementById('consent-wish');
+const consentNameWrap = document.getElementById('consent-name-wrap');
+const consentWishWrap = document.getElementById('consent-wish-wrap');
 const submitBtn = document.getElementById('submit-btn');
 const statusEl = document.getElementById('form-status');
 const sharePanel = document.getElementById('share-panel');
@@ -13,11 +19,13 @@ const MESSAGES = {
   invalidEmail: 'Confira se o e-mail está escrito certinho.',
   invalidName: 'Sua ideia precisa ter até 80 caracteres.',
   invalidWish: 'Sua sugestão precisa ter até 1000 caracteres.',
+  consentRequired: 'Para entrar na lista, é preciso autorizar o uso do e-mail para o convite.',
+  nameConsent: 'Para enviar uma sugestão de nome, confirme que autoriza esse uso.',
+  wishConsent: 'Para enviar uma sugestão sobre o produto, confirme que autoriza esse uso.',
   sending: 'Enviando...',
-  accepted:
-    'Dá uma olhada no seu e-mail. Se a inscrição precisar de confirmação, as instruções vão chegar por lá.',
-  failure: 'Algo deu errado por aqui. Pode tentar de novo?',
+  failure: 'Não conseguimos concluir agora. Tente novamente em instantes.',
   rateLimited: 'Foram muitas tentativas em pouco tempo. Tente novamente daqui a pouco.',
+  disabled: 'As inscrições estão temporariamente pausadas.',
 };
 
 function setStatus(type, message) {
@@ -37,6 +45,18 @@ function isValidEmail(value) {
   if (email.length < 3 || email.length > 254) return false;
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 }
+
+function syncOptionalConsents() {
+  const hasName = Boolean(nameInput.value.trim());
+  const hasWish = Boolean(wishInput.value.trim());
+  consentNameWrap.hidden = !hasName;
+  consentWishWrap.hidden = !hasWish;
+  if (!hasName) consentName.checked = false;
+  if (!hasWish) consentWish.checked = false;
+}
+
+nameInput?.addEventListener('input', syncOptionalConsents);
+wishInput?.addEventListener('input', syncOptionalConsents);
 
 wireShareButtons({
   shareBtn: document.getElementById('share-btn'),
@@ -59,6 +79,24 @@ form?.addEventListener('submit', async (event) => {
     emailInput.setAttribute('aria-invalid', 'true');
     setStatus('error', MESSAGES.invalidEmail);
     emailInput.focus();
+    return;
+  }
+
+  if (!consentWaitlist.checked) {
+    setStatus('error', MESSAGES.consentRequired);
+    consentWaitlist.focus();
+    return;
+  }
+
+  if (nameSuggestion && !consentName.checked) {
+    setStatus('error', MESSAGES.nameConsent);
+    consentName.focus();
+    return;
+  }
+
+  if (wishSuggestion && !consentWish.checked) {
+    setStatus('error', MESSAGES.wishConsent);
+    consentWish.focus();
     return;
   }
 
@@ -90,6 +128,10 @@ form?.addEventListener('submit', async (event) => {
         email,
         nameSuggestion: nameSuggestion || undefined,
         wishSuggestion: wishSuggestion || undefined,
+        consentWaitlist: consentWaitlist.checked,
+        consentUpdates: consentUpdates.checked,
+        consentName: consentName.checked,
+        consentWish: consentWish.checked,
         website: websiteInput?.value || '',
       }),
     });
@@ -106,19 +148,13 @@ form?.addEventListener('submit', async (event) => {
       return;
     }
 
+    if (res.status === 503 && payload?.error === 'waitlist_disabled') {
+      setStatus('error', payload?.message || MESSAGES.disabled);
+      return;
+    }
+
     if (res.status === 400) {
-      const message = payload?.message || MESSAGES.invalidEmail;
-      if (payload?.error === 'invalid_name') {
-        nameInput.setAttribute('aria-invalid', 'true');
-        nameInput.focus();
-      } else if (payload?.error === 'invalid_wish') {
-        wishInput.setAttribute('aria-invalid', 'true');
-        wishInput.focus();
-      } else {
-        emailInput.setAttribute('aria-invalid', 'true');
-        emailInput.focus();
-      }
-      setStatus('error', message);
+      setStatus('error', payload?.message || MESSAGES.invalidEmail);
       return;
     }
 
@@ -127,7 +163,7 @@ form?.addEventListener('submit', async (event) => {
       return;
     }
 
-    setStatus('success', payload?.message || MESSAGES.accepted);
+    setStatus('success', payload?.message || 'Quase lá! Confira seu e-mail para confirmar sua inscrição.');
     sharePanel.hidden = false;
   } catch {
     setStatus('error', MESSAGES.failure);
@@ -137,3 +173,5 @@ form?.addEventListener('submit', async (event) => {
     else submitBtn.textContent = previousLabel;
   }
 });
+
+syncOptionalConsents();

@@ -1,7 +1,12 @@
 import crypto from 'node:crypto';
 import { Router } from 'express';
 import rateLimit from 'express-rate-limit';
-import { config } from './config.js';
+import {
+  CONSENT_VERSION,
+  NAME_CONSENT_VERSION,
+  UPDATES_CONSENT_VERSION,
+  config,
+} from './config.js';
 import { isValidEmail, normalizeEmail } from './db.js';
 import { buildConfirmationEmail, mailReady, sendMail } from './mail.js';
 
@@ -31,41 +36,56 @@ function sanitizeWishSuggestion(value) {
   return cleaned;
 }
 
-function genericAccepted() {
+function asBool(value) {
+  return value === true || value === 'true' || value === 'on' || value === '1';
+}
+
+function genericAccepted(mailSent) {
   return {
     status: 'accepted',
-    message:
-      'Dá uma olhada no seu e-mail. Se a inscrição precisar de confirmação, as instruções vão chegar por lá.',
+    message: mailSent
+      ? 'Quase lá! Confira seu e-mail para confirmar sua inscrição.'
+      : 'Recebemos sua solicitação. Assim que a confirmação puder ser enviada, avisamos por e-mail.',
   };
 }
 
-function tokenExpiryIso() {
-  return new Date(Date.now() + config.tokenTtlHours * 60 * 60 * 1000).toISOString();
+function tokenExpiryIso(hours = config.tokenTtlHours) {
+  return new Date(Date.now() + hours * 60 * 60 * 1000).toISOString();
 }
 
-async function issueConfirmationMail(store, entry, { force = false } = {}) {
-  if (!mailReady()) {
-    throw new Error('Serviço de e-mail indisponível.');
-  }
+function cancelTokenExpiryIso() {
+  return new Date(Date.now() + config.cancelTokenDays * 24 * 60 * 60 * 1000).toISOString();
+}
 
-  // Evita spam: só reemite se force (resend) ou se o cadastro acabou de ser criado/reaberto.
-  if (!force && entry.status === 'confirmed') {
-    return { skipped: true };
+async function issueConfirmationMail(store, entry) {
+  if (!mailReady()) {
+    return { sent: false, reason: 'smtp_unavailable' };
   }
 
   await store.invalidateTokens(entry.id, 'confirm');
-  const rawToken = createRawToken();
+  await store.invalidateTokens(entry.id, 'cancel');
+
+  const confirmRaw = createRawToken();
+  const cancelRaw = createRawToken();
+
   await store.createToken({
     entryId: entry.id,
     purpose: 'confirm',
-    tokenHash: hashToken(rawToken),
+    tokenHash: hashToken(confirmRaw),
     expiresAt: tokenExpiryIso(),
   });
+  await store.createToken({
+    entryId: entry.id,
+    purpose: 'cancel',
+    tokenHash: hashToken(cancelRaw),
+    expiresAt: cancelTokenExpiryIso(),
+  });
 
-  const confirmUrl = `${config.publicBaseUrl}/confirmar?token=${encodeURIComponent(rawToken)}`;
-  const content = buildConfirmationEmail({ confirmUrl });
+  const confirmUrl = `${config.publicBaseUrl}/confirmar?token=${encodeURIComponent(confirmRaw)}`;
+  const cancelUrl = `${config.publicBaseUrl}/sair?token=${encodeURIComponent(cancelRaw)}`;
+  const content = buildConfirmationEmail({ confirmUrl, cancelUrl });
   await sendMail({ to: entry.email, ...content });
-  return { skipped: false };
+  return { sent: true };
 }
 
 export function createWaitlistRouter(store) {
@@ -84,14 +104,46 @@ export function createWaitlistRouter(store) {
 
   router.post('/', limiter, async (req, res) => {
     try {
+      if (!config.waitlistEnabled) {
+        return res.status(503).json({
+          error: 'waitlist_disabled',
+          message: 'As inscrições estão temporariamente pausadas.',
+        });
+      }
+
       const emailRaw = req.body?.email;
       const honeypot = req.body?.website;
       const nameSuggestion = sanitizeNameSuggestion(req.body?.nameSuggestion);
       const wishSuggestion = sanitizeWishSuggestion(req.body?.wishSuggestion);
+      const consentWaitlist = asBool(req.body?.consentWaitlist);
+      const consentUpdates = asBool(req.body?.consentUpdates);
+      const consentName = asBool(req.body?.consentName);
+      const consentWish = asBool(req.body?.consentWish);
+      const now = new Date().toISOString();
 
-      // Honeypot: bots preenchem; humanos não veem.
       if (honeypot) {
-        return res.status(202).json(genericAccepted());
+        return res.status(202).json(genericAccepted(false));
+      }
+
+      if (!consentWaitlist) {
+        return res.status(400).json({
+          error: 'consent_required',
+          message: 'Para entrar na lista, é preciso autorizar o uso do e-mail para o convite.',
+        });
+      }
+
+      if (nameSuggestion && !consentName) {
+        return res.status(400).json({
+          error: 'name_consent_required',
+          message: 'Para enviar uma sugestão de nome, confirme que autoriza esse uso.',
+        });
+      }
+
+      if (wishSuggestion && !consentWish) {
+        return res.status(400).json({
+          error: 'wish_consent_required',
+          message: 'Para enviar uma sugestão sobre o produto, confirme que autoriza esse uso.',
+        });
       }
 
       if (nameSuggestion === null && req.body?.nameSuggestion) {
@@ -121,27 +173,36 @@ export function createWaitlistRouter(store) {
       const { entry, created, reopened } = await store.upsertPending({
         email,
         emailNormalized,
-        nameSuggestion,
-        wishSuggestion,
+        nameSuggestion: consentName ? nameSuggestion : null,
+        wishSuggestion: consentWish ? wishSuggestion : null,
         privacyNoticeVersion: config.privacy.noticeVersion,
+        consentVersion: CONSENT_VERSION,
+        consentedAt: now,
+        nameConsentVersion: nameSuggestion && consentName ? NAME_CONSENT_VERSION : null,
+        nameConsentedAt: nameSuggestion && consentName ? now : null,
+        wishConsentVersion: wishSuggestion && consentWish ? NAME_CONSENT_VERSION : null,
+        wishConsentedAt: wishSuggestion && consentWish ? now : null,
+        updatesOptIn: consentUpdates,
+        updatesConsentVersion: consentUpdates ? UPDATES_CONSENT_VERSION : null,
+        updatesConsentedAt: consentUpdates ? now : null,
       });
 
-      // Resposta sempre genérica. Só envia e-mail em inscrição nova ou reabertura pós-cancelamento.
+      let mailSent = false;
       if ((created || reopened) && entry.status === 'pending') {
         try {
-          await issueConfirmationMail(store, entry, { force: true });
+          const mail = await issueConfirmationMail(store, entry);
+          mailSent = Boolean(mail.sent);
         } catch (mailError) {
-          console.error('[muru] falha ao enfileirar e-mail de confirmação', mailError.message);
-          // Cadastro persistido; cliente ainda recebe accepted. Em produção, monitore retries.
+          console.error('[muru] falha ao enviar e-mail de confirmação', mailError.message);
         }
       }
 
-      return res.status(202).json(genericAccepted());
+      return res.status(202).json(genericAccepted(mailSent));
     } catch (error) {
       console.error('[muru] waitlist error', error);
       return res.status(503).json({
         error: 'unavailable',
-        message: 'Algo deu errado por aqui. Pode tentar de novo?',
+        message: 'Não conseguimos concluir agora. Tente novamente em instantes.',
       });
     }
   });
@@ -152,16 +213,15 @@ export function createWaitlistRouter(store) {
       if (!token || typeof token !== 'string' || token.length > 200) {
         return res.status(400).json({
           error: 'invalid_token',
-          message: 'Este link não está mais disponível. Você pode pedir uma nova confirmação.',
+          message: 'Esse link não está mais disponível. Você pode pedir um novo.',
         });
       }
 
-      const tokenHash = hashToken(token);
-      const active = await store.findActiveToken(tokenHash, 'confirm');
+      const active = await store.findActiveToken(hashToken(token), 'confirm');
       if (!active) {
         return res.status(400).json({
           error: 'invalid_token',
-          message: 'Este link não está mais disponível. Você pode pedir uma nova confirmação.',
+          message: 'Esse link não está mais disponível. Você pode pedir um novo.',
         });
       }
 
@@ -169,28 +229,27 @@ export function createWaitlistRouter(store) {
       if (!consumed) {
         return res.status(400).json({
           error: 'invalid_token',
-          message: 'Este link não está mais disponível. Você pode pedir uma nova confirmação.',
+          message: 'Esse link não está mais disponível. Você pode pedir um novo.',
         });
       }
 
       const entry = await store.confirmEntry(consumed.entryId);
-      if (!entry || entry.status === 'unsubscribed') {
+      if (!entry || entry.status === 'cancelled') {
         return res.status(400).json({
           error: 'invalid_token',
-          message: 'Este link não está mais disponível. Você pode pedir uma nova confirmação.',
+          message: 'Esse link não está mais disponível. Você pode pedir um novo.',
         });
       }
 
       return res.json({
         status: 'confirmed',
-        message:
-          'Você está na lista! Quando chegar a sua vez, o convite vai aparecer na sua caixa de entrada.',
+        message: 'Pronto! Você está na lista. Quando chegar sua vez, a gente te avisa.',
       });
     } catch (error) {
       console.error('[muru] confirm error', error);
       return res.status(503).json({
         error: 'unavailable',
-        message: 'Algo deu errado por aqui. Pode tentar de novo?',
+        message: 'Não conseguimos concluir agora. Tente novamente em instantes.',
       });
     }
   });
@@ -199,24 +258,26 @@ export function createWaitlistRouter(store) {
     try {
       const emailRaw = req.body?.email;
       if (!isValidEmail(emailRaw)) {
-        return res.status(202).json(genericAccepted());
+        return res.status(202).json(genericAccepted(false));
       }
 
       const entry = await store.findByNormalizedEmail(normalizeEmail(emailRaw));
+      let mailSent = false;
       if (entry && entry.status === 'pending') {
         try {
-          await issueConfirmationMail(store, entry, { force: true });
+          const mail = await issueConfirmationMail(store, entry);
+          mailSent = Boolean(mail.sent);
         } catch (mailError) {
           console.error('[muru] resend mail error', mailError.message);
         }
       }
 
-      return res.status(202).json(genericAccepted());
+      return res.status(202).json(genericAccepted(mailSent));
     } catch (error) {
       console.error('[muru] resend error', error);
       return res.status(503).json({
         error: 'unavailable',
-        message: 'Algo deu errado por aqui. Pode tentar de novo?',
+        message: 'Não conseguimos concluir agora. Tente novamente em instantes.',
       });
     }
   });
@@ -227,35 +288,74 @@ export function createWaitlistRouter(store) {
       if (!token || typeof token !== 'string') {
         return res.status(400).json({
           error: 'invalid_token',
-          message: 'Não foi possível cancelar com este link.',
+          message: 'Esse link não está mais disponível. Você pode pedir um novo.',
         });
       }
 
       const tokenHash = hashToken(token);
-      // Aceita token de confirmação ainda válido ou já usado (até expirar) para cancelamento simples.
-      const record = (await store.findActiveToken(tokenHash, 'confirm'))
-        || (await store.findTokenAny(tokenHash, 'confirm'));
+      const record =
+        (await store.findActiveToken(tokenHash, 'cancel')) ||
+        (await store.findActiveToken(tokenHash, 'confirm')) ||
+        (await store.findTokenAny(tokenHash, 'cancel')) ||
+        (await store.findTokenAny(tokenHash, 'confirm'));
 
       if (!record) {
         return res.status(400).json({
           error: 'invalid_token',
-          message: 'Não foi possível cancelar com este link.',
+          message: 'Esse link não está mais disponível. Você pode pedir um novo.',
         });
       }
 
-      await store.unsubscribeEntry(record.entryId);
-      await store.invalidateTokens(record.entryId, 'confirm');
+      await store.cancelEntry(record.entryId);
+      await store.invalidateTokens(record.entryId);
 
       return res.json({
-        status: 'unsubscribed',
-        message:
-          'Pronto, sua inscrição foi cancelada. Você não receberá o convite por esta inscrição.',
+        status: 'cancelled',
+        message: 'Tudo certo. Você saiu da lista de espera.',
       });
     } catch (error) {
       console.error('[muru] unsubscribe error', error);
       return res.status(503).json({
         error: 'unavailable',
-        message: 'Algo deu errado por aqui. Pode tentar de novo?',
+        message: 'Não conseguimos concluir agora. Tente novamente em instantes.',
+      });
+    }
+  });
+
+  router.post('/updates/opt-out', limiter, async (req, res) => {
+    try {
+      const token = req.body?.token;
+      if (!token || typeof token !== 'string') {
+        return res.status(400).json({
+          error: 'invalid_token',
+          message: 'Esse link não está mais disponível. Você pode pedir um novo.',
+        });
+      }
+
+      const tokenHash = hashToken(token);
+      const record =
+        (await store.findActiveToken(tokenHash, 'cancel')) ||
+        (await store.findTokenAny(tokenHash, 'cancel')) ||
+        (await store.findActiveToken(tokenHash, 'confirm')) ||
+        (await store.findTokenAny(tokenHash, 'confirm'));
+
+      if (!record) {
+        return res.status(400).json({
+          error: 'invalid_token',
+          message: 'Esse link não está mais disponível. Você pode pedir um novo.',
+        });
+      }
+
+      await store.revokeUpdates(record.entryId);
+      return res.json({
+        status: 'updates_revoked',
+        message: 'Pronto. Você deixou de receber novidades e continua na lista de espera.',
+      });
+    } catch (error) {
+      console.error('[muru] updates opt-out error', error);
+      return res.status(503).json({
+        error: 'unavailable',
+        message: 'Não conseguimos concluir agora. Tente novamente em instantes.',
       });
     }
   });
@@ -269,11 +369,21 @@ export function createConfirmPeekHandler(store) {
     if (!token || typeof token !== 'string') {
       return res.json({ valid: false });
     }
-
     const active = await store.findActiveToken(hashToken(token), 'confirm');
-    return res.json({
-      valid: Boolean(active),
-      // Nunca consumir o token no GET (scanners de e-mail).
-    });
+    return res.json({ valid: Boolean(active) });
+  };
+}
+
+export function createCancelPeekHandler(store) {
+  return async function cancelPeek(req, res) {
+    const token = req.query.token;
+    if (!token || typeof token !== 'string') {
+      return res.json({ valid: false });
+    }
+    const tokenHash = hashToken(token);
+    const active =
+      (await store.findActiveToken(tokenHash, 'cancel')) ||
+      (await store.findActiveToken(tokenHash, 'confirm'));
+    return res.json({ valid: Boolean(active) });
   };
 }
