@@ -33,7 +33,7 @@
     <div class="frame">
       <header class="topbar">
         <a class="brand" href="/" aria-label="Projeto Muru — início">
-          <img class="brand-logo" src="/assets/y2k/logo-muru.png" width="300" height="123" alt="muru." />
+          <span class="brand-text">projeto muru<span>.</span></span>
         </a>
         <a class="btn-construction" href="#conteudo" title="Pré-lançamento">
           <svg aria-hidden="true"><use href="/assets/icons/lucide-sprite.svg#i-wrench"></use></svg>
@@ -42,19 +42,22 @@
       </header>
 
       <main id="conteudo" class="invite">
-        <img class="kitten-float" src="/assets/y2k/kitten.png" width="320" height="240" alt="Gatinho dormindo do Projeto Muru" />
+        <img
+          class="hero-kitten"
+          src="/assets/y2k/kitten.png"
+          width="320"
+          height="240"
+          alt="Gatinho dormindo do Projeto Muru"
+        />
         <img class="hero-logo" src="/assets/y2k/logo-muru.png" width="300" height="123" alt="muru." />
 
-        <h1 id="titulo">E se a internet voltasse a ser divertida?</h1>
-
+        <h1 id="titulo">
+          E se a internet voltasse a ser <span class="mark-underline">divertida</span>?
+        </h1>
         <p class="lead">
-          Estamos criando um lugar na internet pra conhecer gente, fazer amigos e encontrar conversas
-          que você vai querer continuar.
+          Estamos criando uma rede social pra conhecer gente, fazer amigos e encontrar conversas que
+          você vai querer continuar.
         </p>
-        <p class="lead-soft">
-          Sem anúncios. Sem algoritmo empurrando conteúdo. Só pessoas, ideias e comunidades.
-        </p>
-        <p class="manifesto">Menos algoritmo. Mais gente.</p>
 
         <form id="waitlist-form" class="signup" novalidate>
           <div class="field">
@@ -146,7 +149,7 @@
 
           <button class="btn" id="submit-btn" type="submit">
             <span>Quero meu convite</span>
-            <span class="btn-arrow" aria-hidden="true">→</span>
+            <span class="btn__icon btn-arrow" aria-hidden="true">→</span>
           </button>
 
           <p class="cta-help">Você pode sair da lista quando quiser.</p>
@@ -165,12 +168,10 @@
       </main>
 
       <footer class="site-footer">
-        <p class="footer-tagline">Projeto Muru</p>
-        <hr class="footer-rule" />
+        <p class="footer-mark">projeto muru<span>.</span></p>
         <p class="footer-credit">Uma iniciativa da <strong>MACODE</strong>.</p>
         <nav class="footer-links" aria-label="Rodapé">
           <a href="/privacidade">Privacidade</a>
-          <a href="/atribuicoes">Atribuições</a>
           <a href="/privacidade#contato">Contato</a>
         </nav>
       </footer>

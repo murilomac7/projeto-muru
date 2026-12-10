@@ -45,3 +45,11 @@
   font-display: swap;
   src: url("/assets/fonts/manrope-latin-700-normal.woff2") format("woff2");
 }
+
+@font-face {
+  font-family: "Syne";
+  font-style: normal;
+  font-weight: 800;
+  font-display: swap;
+  src: url("/assets/fonts/syne-latin-800-normal.woff2") format("woff2");
+}
