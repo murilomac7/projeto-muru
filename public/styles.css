@@ -564,6 +564,14 @@ a:hover {
   opacity: 0.9;
 }
 
+.privacy-page {
+  max-width: 46rem;
+}
+
+.privacy-back {
+  margin-top: 2rem;
+}
+
 .simple-page {
   max-width: 46rem;
   margin: 0 auto;

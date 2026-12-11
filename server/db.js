@@ -389,6 +389,24 @@ class MemoryStore {
     return count;
   }
 
+  async countEntriesByStatus() {
+    const now = Date.now();
+    const counts = { pending: 0, confirmed: 0, invited: 0, cancelled: 0 };
+    for (const entry of this.byId.values()) {
+      if (entry.expiresAt && new Date(entry.expiresAt).getTime() < now) continue;
+      if (counts[entry.status] !== undefined) counts[entry.status] += 1;
+    }
+    return counts;
+  }
+
+  async countMailJobsByStatus() {
+    const counts = { pending: 0, processing: 0, sent: 0, failed: 0 };
+    for (const job of this.mailJobs.values()) {
+      if (counts[job.status] !== undefined) counts[job.status] += 1;
+    }
+    return counts;
+  }
+
   async deferPendingMailJobs(nextAttemptAt) {
     let deferred = 0;
     for (const job of this.mailJobs.values()) {
@@ -965,6 +983,33 @@ class PostgresStore {
          AND (expires_at IS NULL OR expires_at > NOW())`,
     );
     return rows[0]?.count || 0;
+  }
+
+  async countEntriesByStatus() {
+    const { rows } = await this.pool.query(
+      `SELECT status, COUNT(*)::int AS count
+       FROM waitlist_entries
+       WHERE expires_at IS NULL OR expires_at > NOW()
+       GROUP BY status`,
+    );
+    const counts = { pending: 0, confirmed: 0, invited: 0, cancelled: 0 };
+    for (const row of rows) {
+      if (counts[row.status] !== undefined) counts[row.status] = row.count;
+    }
+    return counts;
+  }
+
+  async countMailJobsByStatus() {
+    const { rows } = await this.pool.query(
+      `SELECT status, COUNT(*)::int AS count
+       FROM mail_outbox
+       GROUP BY status`,
+    );
+    const counts = { pending: 0, processing: 0, sent: 0, failed: 0 };
+    for (const row of rows) {
+      if (counts[row.status] !== undefined) counts[row.status] = row.count;
+    }
+    return counts;
   }
 
   async deferPendingMailJobs(nextAttemptAt) {

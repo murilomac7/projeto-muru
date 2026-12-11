@@ -16,7 +16,7 @@
   <body>
     <a class="skip-link" href="#conteudo">Ir para o conteúdo</a>
 
-    <div class="frame" style="max-width: 46rem">
+    <div class="frame privacy-page">
       <header class="topbar">
         <a class="brand" href="/">projeto muru<span>.</span></a>
         <p class="stage">Privacidade</p>
@@ -25,8 +25,8 @@
       <main id="conteudo" class="simple-page">
         <h1>Sua privacidade no Projeto Muru</h1>
         <p>
-          <strong>Última atualização:</strong> <span data-privacy="lastUpdated">10/12/2026</span>
-          · <strong>Versão:</strong> <span data-privacy="noticeVersion">2026-12-10-v1</span>
+          <strong>Última atualização:</strong> <span data-privacy="lastUpdated">11/12/2026</span>
+          · <strong>Versão:</strong> <span data-privacy="noticeVersion">2026-12-11-v1</span>
         </p>
         <p>
           Esta política se aplica à página de pré-lançamento e à lista de espera. A futura rede social
@@ -47,7 +47,11 @@
 
         <h2 id="contato">Contato</h2>
         <p>
-          Para dúvidas sobre privacidade, solicitações de exclusão de dados ou outras questões
+          Para dúvidas gerais sobre o Projeto Muru, escreva para
+          <a href="mailto:contato@macode.tech">contato@macode.tech</a>.
+        </p>
+        <p>
+          Para solicitações de exclusão de dados, exercício de direitos LGPD ou outras questões
           relacionadas às suas informações pessoais, escreva para
           <a href="mailto:privacidade@macode.tech">privacidade@macode.tech</a>.
         </p>
@@ -63,9 +67,11 @@
           para o uso das sugestões.
         </p>
         <p>
-          Para proteger o serviço, aplicamos limite de requisições por origem e um campo anti-spam
-          invisível. Não usamos esses controles para publicidade. Esta página não utiliza cookies de
-          rastreamento publicitário.
+          Para proteger o serviço, aplicamos limite de requisições por origem, um campo anti-spam
+          invisível e o <strong>Cloudflare Turnstile</strong> (desafio antrobô). O Turnstile pode
+          processar dados técnicos da sua conexão (como endereço IP e sinais do navegador) para
+          verificar se a interação é humana. Não usamos esses controles para publicidade. Esta página
+          não utiliza cookies de rastreamento publicitário.
         </p>
         <p>
           Nesta etapa, não solicitamos nome completo, telefone, documentos, data de nascimento ou
@@ -88,6 +94,20 @@
           de abusos, com fundamento nas bases legais aplicáveis.
         </p>
 
+        <h2 id="youtube">Player de músicas (YouTube)</h2>
+        <p>
+          A página de pré-lançamento inclui um player visual (“muru. MP4”) que incorpora trechos
+          públicos via <strong>YouTube</strong> (embeds). O carregamento do player e a comunicação
+          com os servidores do YouTube ocorrem somente depois de uma interação sua com o player
+          (por exemplo, tocar pra ligar).
+        </p>
+        <p>
+          Ao usar o player, o YouTube pode coletar dados técnicos conforme a própria política de
+          privacidade da Google/YouTube. O Projeto Muru não recebe o conteúdo desses dados do
+          YouTube para fins de cadastro da lista de espera. Se preferir não interagir com o player,
+          isso não impede a inscrição na lista.
+        </p>
+
         <h2>Como cancelar a inscrição?</h2>
         <p>
           Mudou de ideia? Tudo bem. Você pode sair da lista de espera a qualquer momento, sem custo,
@@ -108,7 +128,7 @@
         <h2>Quem mais tem acesso aos dados?</h2>
         <p>
           Usamos serviços de infraestrutura para manter a página e a lista de espera funcionando. A
-          aplicação e o banco de dados PostgreSQL estão hospedados na Railway.
+          aplicação e o banco de dados PostgreSQL estão hospedados na <strong>Railway</strong>.
         </p>
         <p>
           O serviço de envio de e-mails do Projeto Muru é prestado pela <strong>Hostinger</strong>,
@@ -119,14 +139,32 @@
           <a href="mailto:privacidade@macode.tech">privacidade@macode.tech</a>.
         </p>
         <p>
+          Para proteção antrobô usamos o <strong>Cloudflare Turnstile</strong>. Para o player
+          opcional de músicas, usamos embeds do <strong>YouTube</strong>, conforme a seção acima.
+        </p>
+        <p>
           Esses fornecedores recebem apenas os dados necessários às suas atividades. Não vendemos
           seus dados pessoais nem os utilizamos para publicidade.
         </p>
+
+        <h2 id="transferencia">Transferência internacional de dados</h2>
         <p>
-          A aplicação está configurada na região US East da Railway. Isso pode implicar
-          transferência internacional de dados para os Estados Unidos, conforme a infraestrutura do
-          fornecedor. Detalhes adicionais sobre backups, subprocessadores e cláusulas contratuais
-          podem ser solicitados em
+          A aplicação e o banco estão configurados na região <strong>US East</strong> da Railway.
+          Isso implica transferência internacional de dados pessoais para os Estados Unidos, na
+          medida necessária à hospedagem, operação e segurança do serviço.
+        </p>
+        <p>
+          Essa transferência ocorre com base na <strong>execução de procedimentos preliminares
+          relacionados a um contrato</strong> e na prestação do serviço de lista de espera solicitado
+          por você (art. 33, II, da LGPD, quando aplicável), e/ou mediante
+          <strong>cláusulas contratuais</strong> e salvaguardas oferecidas pelos fornecedores de
+          infraestrutura (incluindo termos de processamento de dados e, quando disponíveis, cláusulas
+          padrão / SCCs do prestador).
+        </p>
+        <p>
+          Adotamos medidas complementares razoáveis (HTTPS, controle de acesso, segregação de
+          segredos, retenção limitada e minimização de dados). Você pode pedir mais detalhes sobre
+          subprocessadores, região de hospedagem e salvaguardas em
           <a href="mailto:privacidade@macode.tech">privacidade@macode.tech</a>.
         </p>
 
@@ -170,9 +208,9 @@
         <h2>Como protegemos os dados?</h2>
         <p>
           Adotamos medidas como HTTPS, validação de entrada, limite de requisições, honeypot contra
-          bots, armazenamento de tokens apenas em hash e segregação de segredos em variáveis de
-          ambiente. Nenhum sistema é absolutamente seguro. Se encontrar um problema de segurança,
-          escreva para
+          bots, Cloudflare Turnstile, armazenamento de tokens apenas em hash e segregação de segredos
+          em variáveis de ambiente. Nenhum sistema é absolutamente seguro. Se encontrar um problema
+          de segurança, escreva para
           <a href="mailto:privacidade@macode.tech">privacidade@macode.tech</a>.
         </p>
 
@@ -184,7 +222,7 @@
           início desta página.
         </p>
 
-        <p style="margin-top: 2rem"><a href="/">Voltar à página inicial</a></p>
+        <p class="privacy-back"><a href="/">Voltar à página inicial</a></p>
       </main>
 
       <footer class="site-footer">
@@ -194,9 +232,9 @@
         <p class="footer-credit">Uma iniciativa da <strong>MACODE</strong>.</p>
         <nav class="footer-links" aria-label="Rodapé">
           <a href="/privacidade">Privacidade</a>
-          <a href="#contato">Contato</a>
+          <a href="mailto:contato@macode.tech">Contato</a>
         </nav>
-              </footer>
+      </footer>
     </div>
   </body>
 </html>

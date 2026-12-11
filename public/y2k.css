@@ -820,6 +820,12 @@ body.page-y2k {
 
 .waitlist-counter[hidden] {
   display: none !important;
+  visibility: hidden !important;
+  height: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+  pointer-events: none !important;
 }
 
 .waitlist-counter__lead,

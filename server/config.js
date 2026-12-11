@@ -83,7 +83,7 @@ export const config = {
     controllerCnpj: process.env.PRIVACY_CONTROLLER_CNPJ || '60.305.641/0001-86',
     contactEmail: privacyEmail,
     noticeVersion: process.env.PRIVACY_NOTICE_VERSION || CONSENT_VERSION,
-    lastUpdated: process.env.PRIVACY_LAST_UPDATED || '10/12/2026',
+    lastUpdated: process.env.PRIVACY_LAST_UPDATED || '11/12/2026',
     mailProvider: 'Hostinger',
     mailProviderNote:
       process.env.PRIVACY_MAIL_PROVIDER_NOTE ||

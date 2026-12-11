@@ -114,6 +114,8 @@ if (config.corsOrigin) {
   });
 }
 
+const startedAt = Date.now();
+
 app.get('/api/health', async (_req, res) => {
   res.json({
     ok: true,
@@ -121,7 +123,34 @@ app.get('/api/health', async (_req, res) => {
     waitlistEnabled: config.waitlistEnabled,
     smtpConfigured: smtpConfigured(),
     turnstileConfigured: turnstileConfigured(),
+    uptimeSec: Math.floor((Date.now() - startedAt) / 1000),
+    ts: new Date().toISOString(),
   });
+});
+
+app.get('/api/internal/status', async (req, res) => {
+  if (!requireInternalSecret(req, res)) return;
+  try {
+    const [entries, mail, quota] = await Promise.all([
+      store.countEntriesByStatus(),
+      store.countMailJobsByStatus(),
+      getDailyMailQuota(store),
+    ]);
+    return res.json({
+      ok: true,
+      ts: new Date().toISOString(),
+      uptimeSec: Math.floor((Date.now() - startedAt) / 1000),
+      waitlistEnabled: config.waitlistEnabled,
+      smtpConfigured: smtpConfigured(),
+      turnstileConfigured: turnstileConfigured(),
+      entries,
+      mail,
+      quota,
+    });
+  } catch (error) {
+    console.error('[muru] internal status error', error.message);
+    return publicError(req, res);
+  }
 });
 
 app.get('/api/privacy-meta', (_req, res) => {

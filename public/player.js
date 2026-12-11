@@ -277,13 +277,14 @@ export function initMuruMp4(root = document) {
   let playHistory = [];
   let index = 0;
 
-  let playing = true;
+  let playing = false;
   let rotateTimer = null;
   let skipTimer = null;
   let ytPlayer = null;
   let ready = false;
   let soundUnlocked = false;
   let pendingIntroSeek = false;
+  let bootPromise = null;
   const blocked = new Set();
   let skipStreak = 0;
   const channelZap = createChannelZap();
@@ -639,33 +640,129 @@ export function initMuruMp4(root = document) {
     scheduleRotate();
   }
 
-  function onPlayClick() {
-    if (uiMode === 'menu') {
-      unlockSound();
-      activatePlaylist(PLAYLIST_ORDER[menuHighlight]);
+  /** YouTube só carrega depois da primeira interação real com o player. */
+  function ensurePlayer() {
+    if (bootPromise) return bootPromise;
+
+    if (titleEl) titleEl.textContent = 'Ligando o MP4…';
+
+    bootPromise = new Promise((resolve, reject) => {
+      loadYoutubeIframeApi()
+        .then((YT) => {
+          const track = TRACKS[index];
+
+          ytPlayer = new YT.Player(host, {
+            width: 320,
+            height: 200,
+            videoId: track.id,
+            host: 'https://www.youtube.com',
+            playerVars: {
+              autoplay: 0,
+              mute: 1,
+              controls: 0,
+              rel: 0,
+              modestbranding: 1,
+              playsinline: 1,
+              enablejsapi: 1,
+              origin: window.location.origin,
+              widget_referrer: window.location.origin,
+              start: track.start ?? INTRO_FALLBACK_SEC,
+            },
+            events: {
+              onReady(event) {
+                ready = true;
+                skipStreak = 0;
+                pendingIntroSeek = true;
+                ensureIframeReferrerPolicy(shell);
+                applyAudio();
+                if (titleEl) titleEl.textContent = TRACKS[index].label;
+                if (playing && uiMode === 'now') {
+                  event.target.playVideo();
+                  restartProgress();
+                  scheduleRotate();
+                }
+                seekPastIntro();
+                resolve(event.target);
+              },
+              onError(event) {
+                onEmbedError(Number(event?.data));
+              },
+              onStateChange(event) {
+                if (
+                  event.data === YT.PlayerState.PLAYING ||
+                  event.data === YT.PlayerState.BUFFERING
+                ) {
+                  seekPastIntro();
+                }
+                if (event.data === YT.PlayerState.ENDED && playing && uiMode === 'now') {
+                  go(1);
+                }
+              },
+            },
+          });
+
+          ensureIframeReferrerPolicy(shell);
+          setTimeout(() => ensureIframeReferrerPolicy(shell), 400);
+        })
+        .catch((err) => {
+          console.error('[muru-mp4] API indisponível', err);
+          if (titleEl) titleEl.textContent = 'Player indisponível';
+          setUiPlaying(false);
+          bootPromise = null;
+          reject(err);
+        });
+    });
+
+    return bootPromise;
+  }
+
+  async function withPlayer(action) {
+    unlockSound();
+    try {
+      await ensurePlayer();
+    } catch {
       return;
     }
-    togglePlay();
+    action();
+  }
+
+  function onPlayClick() {
+    if (uiMode === 'menu') {
+      void withPlayer(() => activatePlaylist(PLAYLIST_ORDER[menuHighlight]));
+      return;
+    }
+    void withPlayer(() => {
+      if (!ready || !ytPlayer) return;
+      if (!playing) {
+        setUiPlaying(true);
+        applyAudio();
+        ytPlayer.playVideo();
+        restartProgress();
+        scheduleRotate();
+        return;
+      }
+      togglePlay();
+    });
   }
 
   function onPrevClick() {
-    unlockSound();
     if (uiMode === 'menu') {
+      unlockSound();
       menuHighlight = (menuHighlight - 1 + PLAYLIST_ORDER.length) % PLAYLIST_ORDER.length;
       syncMenuHighlight();
       return;
     }
-    go(-1);
+    void withPlayer(() => go(-1));
   }
 
   function onNextClick() {
-    unlockSound();
     if (uiMode === 'menu') {
+      unlockSound();
       menuHighlight = (menuHighlight + 1) % PLAYLIST_ORDER.length;
       syncMenuHighlight();
       return;
     }
-    go(1);
+    void withPlayer(() => go(1));
   }
 
   playBtn?.addEventListener('click', onPlayClick);
@@ -675,93 +772,34 @@ export function initMuruMp4(root = document) {
     unlockSound();
     toggleMenu();
   });
-  // Clique na tela: pausar/tocar sem sair do modo now
+  // Clique na tela: ligar / pausar / tocar sem sair do modo now
   videoWrap?.addEventListener('click', () => {
     if (uiMode !== 'now') return;
-    unlockSound();
-    togglePlay();
+    void withPlayer(() => {
+      if (!ready) return;
+      if (!playing) {
+        setUiPlaying(true);
+        applyAudio();
+        ytPlayer.playVideo();
+        restartProgress();
+        scheduleRotate();
+        return;
+      }
+      togglePlay();
+    });
   });
 
   menuEl?.querySelectorAll('[data-playlist-id]').forEach((btn) => {
     btn.addEventListener('click', () => {
       const pid = btn.dataset.playlistId;
       if (!pid || !PLAYLISTS[pid]) return;
-      unlockSound();
       menuHighlight = Math.max(0, PLAYLIST_ORDER.indexOf(pid));
       syncMenuHighlight();
-      activatePlaylist(pid);
+      void withPlayer(() => activatePlaylist(pid));
     });
   });
 
-  shell.addEventListener(
-    'pointerdown',
-    () => {
-      unlockSound();
-    },
-    { once: true },
-  );
-
   setMode(uiMode);
-
-  loadYoutubeIframeApi()
-    .then((YT) => {
-      const track = TRACKS[index];
-
-      ytPlayer = new YT.Player(host, {
-        width: 320,
-        height: 200,
-        videoId: track.id,
-        host: 'https://www.youtube.com',
-        playerVars: {
-          autoplay: 1,
-          mute: 1,
-          controls: 0,
-          rel: 0,
-          modestbranding: 1,
-          playsinline: 1,
-          enablejsapi: 1,
-          origin: window.location.origin,
-          widget_referrer: window.location.origin,
-          start: track.start ?? INTRO_FALLBACK_SEC,
-        },
-        events: {
-          onReady(event) {
-            ready = true;
-            skipStreak = 0;
-            pendingIntroSeek = true;
-            ensureIframeReferrerPolicy(shell);
-            applyAudio();
-            if (titleEl) titleEl.textContent = TRACKS[index].label;
-            if (playing && uiMode === 'now') {
-              event.target.playVideo();
-              restartProgress();
-              scheduleRotate();
-            }
-            seekPastIntro();
-          },
-          onError(event) {
-            onEmbedError(Number(event?.data));
-          },
-          onStateChange(event) {
-            if (
-              event.data === YT.PlayerState.PLAYING ||
-              event.data === YT.PlayerState.BUFFERING
-            ) {
-              seekPastIntro();
-            }
-            if (event.data === YT.PlayerState.ENDED && playing && uiMode === 'now') {
-              go(1);
-            }
-          },
-        },
-      });
-
-      ensureIframeReferrerPolicy(shell);
-      setTimeout(() => ensureIframeReferrerPolicy(shell), 400);
-    })
-    .catch((err) => {
-      console.error('[muru-mp4] API indisponível', err);
-      if (titleEl) titleEl.textContent = 'Player indisponível';
-      setUiPlaying(false);
-    });
+  setUiPlaying(false);
+  if (titleEl) titleEl.textContent = 'Toque pra ligar o MP4';
 }

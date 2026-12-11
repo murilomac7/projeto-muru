@@ -61,10 +61,25 @@ Aguarde a propagação e a emissão do certificado SSL no Railway.
 | `POST` | `/api/waitlist/unsubscribe` | Cancela inscrição |
 | `POST` | `/api/waitlist/updates/opt-out` | Revoga só novidades |
 | `GET` | `/api/privacy-meta` | Metadados da política |
-| `GET` | `/api/health` | Saúde |
+| `GET` | `/api/health` | Saúde pública (SMTP/Turnstile/uptime) |
+| `GET` | `/api/internal/status` | Contadores + fila SMTP + quota (requer segredo) |
 | `POST` | `/api/internal/cleanup` | Limpeza de retenção (requer segredo) |
 | `POST` | `/api/internal/mail/process` | Processa fila de e-mails (requer segredo) |
+| `POST` | `/api/internal/mail/quota` | Quota diária de e-mail (requer segredo) |
 | `POST` | `/api/internal/invites` | Enfileira convites futuros `{ inviteUrl, entryIds?\|emails? }` |
+
+### Monitoramento pós-divulgação
+
+```bash
+# saúde pública
+curl -s https://muru.macode.tech/api/health
+
+# status operacional (header com CLEANUP_SECRET ou INVITE_SECRET)
+curl -s -H "x-internal-secret: $CLEANUP_SECRET" \
+  https://muru.macode.tech/api/internal/status
+```
+
+Acompanhe `mail.pending` / `mail.failed`, `quota.remainingSafe` e `entries.confirmed`.
 
 ## Privacidade
 
