@@ -273,6 +273,8 @@ export function initMuruMp4(root = document) {
   let currentPlaylistId = 'all';
   /** Filas sem reposição: só repete depois de esgotar o ciclo da playlist. */
   let shuffleBag = [];
+  /** Histórico real pra botão voltar (a que acabou de tocar). */
+  let playHistory = [];
   let index = 0;
 
   let playing = true;
@@ -550,9 +552,22 @@ export function initMuruMp4(root = document) {
     }, SKIP_DELAY_MS);
   }
 
-  function go(dir) {
+  function rememberCurrentInHistory() {
+    if (index < 0) return;
+    playHistory.push(index);
+    if (playHistory.length > 80) playHistory.shift();
+  }
+
+  function returnIndexToBag(i) {
+    if (i < 0 || blocked.has(TRACKS[i]?.id)) return;
+    if (!playlistIndices().includes(i)) return;
+    if (!shuffleBag.includes(i)) shuffleBag.unshift(i);
+  }
+
+  /** Frente / rotação: aleatório sem reposição. */
+  function goNext() {
     clearSkip();
-    // Prev/next também aleatórios na playlist (ordem de rádio/MP4 shuffle)
+    rememberCurrentInHistory();
     const next = randomNextIndex(index);
     if (next < 0) return;
     skipStreak = 0;
@@ -563,8 +578,32 @@ export function initMuruMp4(root = document) {
     scheduleRotate();
   }
 
+  /** Voltar: a faixa que acabou de tocar (histórico), não outro aleatório. */
+  function goPrevious() {
+    clearSkip();
+    while (playHistory.length) {
+      const prev = playHistory.pop();
+      if (prev === index) continue;
+      if (blocked.has(TRACKS[prev]?.id)) continue;
+      returnIndexToBag(index);
+      skipStreak = 0;
+      index = prev;
+      if (!playing) setUiPlaying(true);
+      playChannelZap();
+      loadCurrent();
+      scheduleRotate();
+      return;
+    }
+  }
+
+  function go(dir) {
+    if (dir < 0) goPrevious();
+    else goNext();
+  }
+
   function activatePlaylist(playlistId) {
     currentPlaylistId = playlistId;
+    playHistory = [];
     rebuildShuffleBag();
     const start = shuffleBag.length ? shuffleBag.shift() : firstAliveIndex(playlistId, blocked);
     if (start < 0) {

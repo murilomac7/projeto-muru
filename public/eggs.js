@@ -434,19 +434,38 @@ function initBuddyPokePeek(root) {
   ].filter(Boolean);
   if (!hosts.length) return;
 
-  const buddy = document.createElement('img');
-  buddy.className = 'egg-buddypoke';
-  buddy.src = '/assets/decorations/pixel/buddypoke-peek.png';
-  buddy.alt = '';
-  buddy.decoding = 'async';
-  buddy.setAttribute('aria-hidden', 'true');
-  buddy.draggable = false;
-  buddy.dataset.state = 'hidden';
+  /*
+    Frame com overflow:hidden: a borda cortada do asset fica SEMPRE
+    no fundo do frame, encostada no host — nunca flutua no vazio.
+  */
+  const frame = document.createElement('div');
+  frame.className = 'egg-buddypoke-frame';
+  frame.dataset.state = 'hidden';
+  frame.setAttribute('aria-hidden', 'true');
+
+  const img = document.createElement('img');
+  img.className = 'egg-buddypoke-img';
+  img.src = '/assets/decorations/pixel/buddypoke-peek.png';
+  img.alt = '';
+  img.decoding = 'async';
+  img.draggable = false;
+  frame.appendChild(img);
 
   const spots = ['top', 'top-left', 'top-right', 'side-left', 'side-right'];
   let hideTimer = null;
   let loopTimer = null;
   let lastKey = '';
+
+  function relBox(host, parent) {
+    const hr = host.getBoundingClientRect();
+    const pr = parent.getBoundingClientRect();
+    return {
+      left: hr.left - pr.left,
+      top: hr.top - pr.top,
+      width: hr.width,
+      height: hr.height,
+    };
+  }
 
   function placeBehind(host, spot) {
     const parent = host.parentElement;
@@ -454,43 +473,68 @@ function initBuddyPokePeek(root) {
     if (getComputedStyle(parent).position === 'static') {
       parent.style.position = 'relative';
     }
-    parent.appendChild(buddy);
+    parent.appendChild(frame);
 
     const hostZ = Number.parseInt(getComputedStyle(host).zIndex, 10);
-    buddy.style.zIndex = String(Number.isFinite(hostZ) ? Math.max(0, hostZ - 1) : 2);
+    frame.style.zIndex = String(Number.isFinite(hostZ) ? Math.max(0, hostZ - 1) : 2);
 
-    const w = host.offsetWidth;
-    const h = host.offsetHeight;
-    const left = host.offsetLeft;
-    const top = host.offsetTop;
+    const box = relBox(host, parent);
+    frame.dataset.spot = spot;
 
-    buddy.dataset.spot = spot;
-    buddy.style.width = `${Math.min(118, Math.max(72, w * 0.42))}px`;
+    const faceW = Math.min(120, Math.max(84, box.width * 0.44));
+    const faceH = faceW * (157 / 220);
+    // Olhos ficam na metade de baixo do asset: precisa vazar bastante pra aparecer metade dos olhinhos.
+    // tuck só o suficiente pra esconder a borda cortada atrás do host.
+    const peek = Math.round(faceH * 0.78);
+    const tuck = Math.max(14, Math.round(faceH * 0.22));
 
-    // Posição “atrás” do host — só a cabecinha vaza pra fora
-    if (spot === 'top') {
-      buddy.style.left = `${left + w * 0.28}px`;
-      buddy.style.top = `${top - 8}px`;
-    } else if (spot === 'top-left') {
-      buddy.style.left = `${left + w * 0.08}px`;
-      buddy.style.top = `${top - 6}px`;
-    } else if (spot === 'top-right') {
-      buddy.style.left = `${left + w * 0.52}px`;
-      buddy.style.top = `${top - 6}px`;
+    img.style.width = `${faceW}px`;
+
+    img.style.marginLeft = '0';
+    img.style.transformOrigin = '50% 100%'; // base cortada
+
+    if (spot === 'top' || spot === 'top-left' || spot === 'top-right') {
+      const xRatio = spot === 'top-left' ? 0.12 : spot === 'top-right' ? 0.55 : 0.32;
+      frame.style.width = `${faceW}px`;
+      frame.style.height = `${peek + tuck}px`;
+      frame.style.left = `${box.left + box.width * xRatio}px`;
+      // peek acima do host; tuck (com o corte) por cima do host / atrás dele
+      frame.style.top = `${box.top - peek}px`;
+      img.style.left = '0';
+      img.style.right = 'auto';
+      img.style.top = 'auto';
+      img.style.bottom = '0';
+      img.style.transform = '';
     } else if (spot === 'side-left') {
-      buddy.style.left = `${left - 28}px`;
-      buddy.style.top = `${top + h * 0.12}px`;
+      // -90°: base cortada vira a borda direita do peep (= encosta no host)
+      frame.style.width = `${peek + tuck}px`;
+      frame.style.height = `${faceW}px`;
+      frame.style.left = `${box.left - peek}px`;
+      frame.style.top = `${box.top + box.height * 0.16}px`;
+      img.style.left = `${peek + tuck - faceW / 2 - 2}px`;
+      img.style.top = `${faceW / 2 - faceH}px`;
+      img.style.bottom = 'auto';
+      img.style.right = 'auto';
+      img.style.transform = 'rotate(-90deg)';
     } else {
-      buddy.style.left = `${left + w - 36}px`;
-      buddy.style.top = `${top + h * 0.1}px`;
+      // +90°: base cortada vira a borda esquerda (= encosta no host)
+      frame.style.width = `${peek + tuck}px`;
+      frame.style.height = `${faceW}px`;
+      frame.style.left = `${box.left + box.width - tuck}px`;
+      frame.style.top = `${box.top + box.height * 0.14}px`;
+      img.style.left = `${-faceW / 2 + 2}px`;
+      img.style.top = `${faceW / 2 - faceH}px`;
+      img.style.bottom = 'auto';
+      img.style.right = 'auto';
+      img.style.transform = 'rotate(90deg)';
     }
   }
 
   function hideBuddy() {
-    buddy.dataset.state = 'hiding';
+    frame.dataset.state = 'hiding';
     window.clearTimeout(hideTimer);
     hideTimer = window.setTimeout(() => {
-      buddy.dataset.state = 'hidden';
+      frame.dataset.state = 'hidden';
     }, 480);
   }
 
@@ -501,18 +545,17 @@ function initBuddyPokePeek(root) {
     }
     const host = pick(hosts);
     let spot = pick(spots);
-    const key = `${host.id || host.className}:${spot}`;
+    const key = `${host.id || 'host'}:${spot}`;
     if (key === lastKey && spots.length > 1) {
       spot = pick(spots.filter((s) => s !== spot));
     }
-    lastKey = `${host.id || host.className}:${spot}`;
+    lastKey = `${host.id || 'host'}:${spot}`;
 
     placeBehind(host, spot);
-    // força reflow pra animação pegar
-    void buddy.offsetWidth;
-    buddy.dataset.state = 'peek';
+    void frame.offsetWidth;
+    frame.dataset.state = 'peek';
 
-    const visibleFor = rand(1600, 3200);
+    const visibleFor = rand(1800, 3400);
     hideTimer = window.setTimeout(hideBuddy, visibleFor);
     scheduleNext(visibleFor + rand(7000, 16000));
   }
@@ -522,5 +565,5 @@ function initBuddyPokePeek(root) {
     loopTimer = window.setTimeout(showPeek, delay);
   }
 
-  scheduleNext(rand(5000, 11000));
+  scheduleNext(rand(4000, 9000));
 }
