@@ -507,20 +507,26 @@ function initBuddyPokePeek(root) {
       img.style.transform = '';
     } else if (spot === 'side-left') {
       // -90°: base cortada vira a borda direita do peep (= encosta no host)
-      frame.style.width = `${peek + tuck}px`;
+      // getBoundingClientRect de host rotacionado é maior que o visual — puxa pra dentro
+      const edgeFudge = Math.round(box.width * 0.07);
+      const sideTuck = Math.max(tuck, Math.round(faceH * 0.32));
+      frame.style.width = `${peek + sideTuck}px`;
       frame.style.height = `${faceW}px`;
-      frame.style.left = `${box.left - peek}px`;
+      frame.style.left = `${box.left - peek + edgeFudge}px`;
       frame.style.top = `${box.top + box.height * 0.16}px`;
-      img.style.left = `${peek + tuck - faceW / 2 - 2}px`;
+      img.style.left = `${peek + sideTuck - faceW / 2 - 2}px`;
       img.style.top = `${faceW / 2 - faceH}px`;
       img.style.bottom = 'auto';
       img.style.right = 'auto';
       img.style.transform = 'rotate(-90deg)';
     } else {
       // +90°: base cortada vira a borda esquerda (= encosta no host)
-      frame.style.width = `${peek + tuck}px`;
+      const edgeFudge = Math.round(box.width * 0.08);
+      const sideTuck = Math.max(tuck, Math.round(faceH * 0.34));
+      frame.style.width = `${peek + sideTuck}px`;
       frame.style.height = `${faceW}px`;
-      frame.style.left = `${box.left + box.width - tuck}px`;
+      // encosta no visual direito (AABB sobra pra fora por causa do rotate do player)
+      frame.style.left = `${box.left + box.width - sideTuck - edgeFudge}px`;
       frame.style.top = `${box.top + box.height * 0.14}px`;
       img.style.left = `${-faceW / 2 + 2}px`;
       img.style.top = `${faceW / 2 - faceH}px`;
