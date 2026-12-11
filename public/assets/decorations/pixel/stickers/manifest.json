@@ -1,0 +1,78 @@
+[
+  {
+    "name": "eyeball",
+    "src": "/assets/decorations/pixel/stickers/eyeball.png"
+  },
+  {
+    "name": "cauldron",
+    "src": "/assets/decorations/pixel/stickers/cauldron.png"
+  },
+  {
+    "name": "bone",
+    "src": "/assets/decorations/pixel/stickers/bone.png"
+  },
+  {
+    "name": "potion",
+    "src": "/assets/decorations/pixel/stickers/potion.png"
+  },
+  {
+    "name": "ghost",
+    "src": "/assets/decorations/pixel/stickers/ghost.png"
+  },
+  {
+    "name": "skull",
+    "src": "/assets/decorations/pixel/stickers/skull.png"
+  },
+  {
+    "name": "eyes",
+    "src": "/assets/decorations/pixel/stickers/eyes.png"
+  },
+  {
+    "name": "cloud",
+    "src": "/assets/decorations/pixel/stickers/cloud.png"
+  },
+  {
+    "name": "mushroom",
+    "src": "/assets/decorations/pixel/stickers/mushroom.png"
+  },
+  {
+    "name": "hearts-float",
+    "src": "/assets/decorations/pixel/stickers/hearts-float.png"
+  },
+  {
+    "name": "speech",
+    "src": "/assets/decorations/pixel/stickers/speech.png"
+  },
+  {
+    "name": "icecream",
+    "src": "/assets/decorations/pixel/stickers/icecream.png"
+  },
+  {
+    "name": "lightning",
+    "src": "/assets/decorations/pixel/stickers/lightning.png"
+  },
+  {
+    "name": "cat",
+    "src": "/assets/decorations/pixel/stickers/cat.png"
+  },
+  {
+    "name": "cat-face",
+    "src": "/assets/decorations/pixel/stickers/cat-face.png"
+  },
+  {
+    "name": "heart",
+    "src": "/assets/decorations/pixel/stickers/heart.png"
+  },
+  {
+    "name": "star",
+    "src": "/assets/decorations/pixel/stickers/star.png"
+  },
+  {
+    "name": "fire",
+    "src": "/assets/decorations/pixel/stickers/fire.png"
+  },
+  {
+    "name": "frog",
+    "src": "/assets/decorations/pixel/stickers/frog.png"
+  }
+]

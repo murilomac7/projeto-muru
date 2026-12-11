@@ -1,4 +1,4 @@
-/** Microinterações e easter eggs da landing — leves e opcionais. */
+/** Microinterações e easter eggs da landing — divertidos, não só toast. */
 
 const MESSENGER_LINES = [
   'oi, sumido! :)',
@@ -17,11 +17,128 @@ const TOAST_SUCCESS = [
   'conectado! bem-vindo à festa',
 ];
 
+const STICKER_FILES = [
+  'eyeball',
+  'cauldron',
+  'bone',
+  'potion',
+  'ghost',
+  'skull',
+  'eyes',
+  'cloud',
+  'mushroom',
+  'hearts-float',
+  'speech',
+  'icecream',
+  'lightning',
+  'cat',
+  'cat-face',
+  'heart',
+  'star',
+  'fire',
+  'frog',
+].map((name) => `/assets/decorations/pixel/stickers/${name}.png`);
+
+const SMILEY_CYCLE = [
+  '/assets/decorations/pixel/smiley.png',
+  '/assets/decorations/pixel/smiley-wink.png',
+  '/assets/decorations/pixel/smiley-laugh.png',
+  '/assets/decorations/pixel/smiley-blush.png',
+  '/assets/decorations/pixel/smiley-cool.png',
+  '/assets/decorations/pixel/smiley-hearts.png',
+  '/assets/decorations/pixel/smiley-kiss.png',
+  '/assets/decorations/pixel/smiley-cry.png',
+  '/assets/decorations/pixel/smiley-sweat.png',
+];
+
 function prefersReducedMotion() {
   return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
 
-export function showMuruToast(message, { ms = 3200 } = {}) {
+function rand(min, max) {
+  return min + Math.random() * (max - min);
+}
+
+function pick(arr) {
+  return arr[Math.floor(Math.random() * arr.length)];
+}
+
+function ensureFxLayer() {
+  let layer = document.getElementById('egg-fx');
+  if (layer) return layer;
+  layer = document.createElement('div');
+  layer.id = 'egg-fx';
+  layer.className = 'egg-fx';
+  layer.setAttribute('aria-hidden', 'true');
+  document.body.appendChild(layer);
+  return layer;
+}
+
+/** Chuva / explosão de stickers pela tela. */
+export function spawnStickerBurst({
+  count = 14,
+  sources = STICKER_FILES,
+  mode = 'rain',
+  origin = null,
+  durationMs = 2200,
+} = {}) {
+  if (prefersReducedMotion()) return;
+  const layer = ensureFxLayer();
+  const ox = origin?.x ?? window.innerWidth / 2;
+  const oy = origin?.y ?? window.innerHeight * 0.35;
+
+  for (let i = 0; i < count; i += 1) {
+    const img = document.createElement('img');
+    img.className = `egg-sticker egg-sticker--${mode}`;
+    img.src = pick(sources);
+    img.alt = '';
+    img.draggable = false;
+
+    const size = rand(28, 56);
+    img.style.width = `${size}px`;
+    img.style.height = 'auto';
+
+    if (mode === 'rain') {
+      img.style.left = `${rand(4, 96)}vw`;
+      img.style.top = `${rand(-18, -4)}vh`;
+      img.style.setProperty('--egg-drift', `${rand(-40, 40)}px`);
+      img.style.setProperty('--egg-spin', `${rand(-260, 260)}deg`);
+      img.style.setProperty('--egg-fall', `${rand(105, 125)}vh`);
+      img.style.animationDelay = `${rand(0, 0.45)}s`;
+      img.style.animationDuration = `${rand(1.6, 2.6)}s`;
+    } else {
+      const angle = rand(0, Math.PI * 2);
+      const dist = rand(80, 240);
+      img.style.left = `${ox}px`;
+      img.style.top = `${oy}px`;
+      img.style.setProperty('--egg-tx', `${Math.cos(angle) * dist}px`);
+      img.style.setProperty('--egg-ty', `${Math.sin(angle) * dist - rand(20, 90)}px`);
+      img.style.setProperty('--egg-spin', `${rand(-400, 400)}deg`);
+      img.style.animationDelay = `${rand(0, 0.12)}s`;
+      img.style.animationDuration = `${rand(0.9, 1.5)}s`;
+    }
+
+    layer.appendChild(img);
+    window.setTimeout(() => img.remove(), durationMs + 600);
+  }
+}
+
+export function screenShake(ms = 520) {
+  if (prefersReducedMotion()) return;
+  document.body.classList.add('egg-shake');
+  window.setTimeout(() => document.body.classList.remove('egg-shake'), ms);
+}
+
+export function flashOverlay(kind = 'pink', ms = 700) {
+  if (prefersReducedMotion()) return;
+  const layer = ensureFxLayer();
+  const flash = document.createElement('div');
+  flash.className = `egg-flash egg-flash--${kind}`;
+  layer.appendChild(flash);
+  window.setTimeout(() => flash.remove(), ms);
+}
+
+export function showMuruToast(message, { ms = 2800 } = {}) {
   const el = document.getElementById('muru-toast');
   if (!el) return;
   el.hidden = false;
@@ -37,11 +154,45 @@ export function showMuruToast(message, { ms = 3200 } = {}) {
   }, ms);
 }
 
-export function celebrateWaitlistSuccess() {
-  const line = TOAST_SUCCESS[Math.floor(Math.random() * TOAST_SUCCESS.length)];
+function whisperMessenger(root, text, restoreMs = 3200) {
+  const bubble = root.querySelector('[data-messenger-bubble]');
+  if (!bubble) return;
+  if (!whisperMessenger._base) whisperMessenger._base = bubble.textContent;
+  bubble.classList.add('is-fading');
+  window.setTimeout(() => {
+    bubble.textContent = text;
+    bubble.classList.remove('is-fading');
+    bubble.classList.add('egg-messenger-pop');
+  }, 180);
+  clearTimeout(whisperMessenger._timer);
+  whisperMessenger._timer = window.setTimeout(() => {
+    bubble.classList.add('is-fading');
+    window.setTimeout(() => {
+      bubble.textContent = whisperMessenger._base || pick(MESSENGER_LINES);
+      bubble.classList.remove('is-fading', 'egg-messenger-pop');
+    }, 200);
+  }, restoreMs);
+}
+
+export function celebrateWaitlistSuccess(event) {
+  const line = pick(TOAST_SUCCESS);
   showMuruToast(line);
   document.body.classList.add('egg-celebrate');
-  setTimeout(() => document.body.classList.remove('egg-celebrate'), prefersReducedMotion() ? 200 : 1600);
+  window.setTimeout(
+    () => document.body.classList.remove('egg-celebrate'),
+    prefersReducedMotion() ? 200 : 1600,
+  );
+
+  const origin = event
+    ? { x: event.clientX || window.innerWidth / 2, y: event.clientY || window.innerHeight * 0.7 }
+    : null;
+  spawnStickerBurst({
+    count: 22,
+    mode: 'burst',
+    origin,
+    sources: STICKER_FILES.filter((s) => /heart|star|frog|cat|fire|ghost/.test(s)),
+  });
+  flashOverlay('pink', 900);
 }
 
 export function initLandingEggs(root = document) {
@@ -51,6 +202,9 @@ export function initLandingEggs(root = document) {
   initSmileyHover(root);
   initMp4TaglineEgg(root);
   initFloppyEgg(root);
+  initEnvelopeEgg(root);
+  initCrtEgg(root);
+  initBuddyPokePeek(root);
 }
 
 function initMessengerRotation(root) {
@@ -60,13 +214,24 @@ function initMessengerRotation(root) {
   if (prefersReducedMotion()) return;
 
   setInterval(() => {
+    if (document.body.classList.contains('egg-busy')) return;
     i = (i + 1) % MESSENGER_LINES.length;
     bubble.classList.add('is-fading');
     setTimeout(() => {
       bubble.textContent = MESSENGER_LINES[i];
+      whisperMessenger._base = MESSENGER_LINES[i];
       bubble.classList.remove('is-fading');
     }, 280);
   }, 5200);
+}
+
+function withEggBusy(ms, fn) {
+  document.body.classList.add('egg-busy');
+  try {
+    fn();
+  } finally {
+    window.setTimeout(() => document.body.classList.remove('egg-busy'), ms);
+  }
 }
 
 function initLogoEgg(root) {
@@ -78,17 +243,23 @@ function initLogoEgg(root) {
   let clicks = 0;
   let resetTimer = null;
   const onClick = (event) => {
-    // logo img: prevent navigation only when egg triggers via brand link bubbling
     clicks += 1;
     clearTimeout(resetTimer);
     resetTimer = setTimeout(() => {
       clicks = 0;
     }, 1600);
-    if (clicks >= 5) {
-      clicks = 0;
-      event.preventDefault();
-      showMuruToast('shh… a muru. ainda é um segredo entre a gente ;)');
-    }
+    if (clicks < 5) return;
+    clicks = 0;
+    event.preventDefault();
+    withEggBusy(2600, () => {
+      document.body.classList.add('egg-secret');
+      screenShake(600);
+      flashOverlay('holo', 1100);
+      spawnStickerBurst({ count: 18, mode: 'rain', sources: STICKER_FILES });
+      whisperMessenger(root, 'shh… isso aqui é segredo da muru. ;)', 3500);
+      showMuruToast('modo secreto desbloqueado');
+      window.setTimeout(() => document.body.classList.remove('egg-secret'), 2400);
+    });
   };
   targets.forEach((el) => el.addEventListener('click', onClick));
 }
@@ -96,8 +267,20 @@ function initLogoEgg(root) {
 function initConstructionEgg(root) {
   const btn = root.querySelector('[data-egg-construction]');
   if (!btn) return;
-  btn.addEventListener('click', () => {
-    showMuruToast('ainda martelando pixels… mas a lista já tá aberta :P');
+  btn.addEventListener('click', (event) => {
+    withEggBusy(2000, () => {
+      btn.classList.add('egg-wiggle');
+      screenShake(420);
+      spawnStickerBurst({
+        count: 12,
+        mode: 'burst',
+        origin: { x: event.clientX, y: event.clientY },
+        sources: STICKER_FILES.filter((s) => /bone|skull|potion|cauldron|fire|lightning/.test(s)),
+      });
+      whisperMessenger(root, 'ainda martelando pixels… :P', 2800);
+      showMuruToast('obra em andamento · lista já aberta');
+      window.setTimeout(() => btn.classList.remove('egg-wiggle'), 900);
+    });
   });
 }
 
@@ -106,19 +289,44 @@ function initSmileyHover(root) {
   if (!smiley) return;
   const base = smiley.dataset.smileySrc || smiley.getAttribute('src');
   const alt = smiley.dataset.smileyAlt;
-  if (!alt) return;
   const fine = window.matchMedia('(hover: hover) and (pointer: fine)');
-  if (!fine.matches) return;
-  smiley.style.pointerEvents = 'auto';
-  smiley.style.cursor = 'pointer';
-  smiley.addEventListener('mouseenter', () => {
-    smiley.src = alt;
-  });
-  smiley.addEventListener('mouseleave', () => {
-    smiley.src = base;
-  });
-  smiley.addEventListener('click', () => {
-    showMuruToast(';)');
+  if (fine.matches) {
+    smiley.style.pointerEvents = 'auto';
+    if (alt) {
+      smiley.addEventListener('mouseenter', () => {
+        if (!smiley.dataset.cycling) smiley.src = alt;
+      });
+      smiley.addEventListener('mouseleave', () => {
+        if (!smiley.dataset.cycling) smiley.src = base;
+      });
+    }
+  }
+
+  smiley.addEventListener('click', (event) => {
+    withEggBusy(2200, () => {
+      smiley.dataset.cycling = '1';
+      let i = 0;
+      const timer = window.setInterval(() => {
+        smiley.src = SMILEY_CYCLE[i % SMILEY_CYCLE.length];
+        i += 1;
+      }, 90);
+      window.setTimeout(() => {
+        clearInterval(timer);
+        delete smiley.dataset.cycling;
+        smiley.src = '/assets/decorations/pixel/smiley-hearts.png';
+        window.setTimeout(() => {
+          smiley.src = base;
+        }, 900);
+      }, 900);
+
+      spawnStickerBurst({
+        count: 16,
+        mode: 'burst',
+        origin: { x: event.clientX, y: event.clientY },
+        sources: STICKER_FILES.filter((s) => /heart|star|frog|cat-face|ghost/.test(s)),
+      });
+      whisperMessenger(root, 'hihi ;) muru. te viu', 2600);
+    });
   });
 }
 
@@ -126,12 +334,26 @@ function initMp4TaglineEgg(root) {
   const tag = root.querySelector('[data-mp4-egg]');
   if (!tag) return;
   tag.style.pointerEvents = 'auto';
-  tag.style.cursor = 'help';
   let n = 0;
-  tag.addEventListener('click', () => {
+  tag.addEventListener('click', (event) => {
     n += 1;
-    if (n % 3 === 0) showMuruToast('volume no máximo · anos 2000 mode on');
-    else showMuruToast('♪ playlist muru. carregada');
+    withEggBusy(1800, () => {
+      document.body.classList.add('egg-crt');
+      screenShake(380);
+      spawnStickerBurst({
+        count: 10,
+        mode: 'burst',
+        origin: { x: event.clientX, y: event.clientY },
+        sources: STICKER_FILES.filter((s) => /star|lightning|fire|eyeball|speech/.test(s)),
+      });
+      const msg =
+        n % 3 === 0
+          ? 'volume no máximo · anos 2000 mode on'
+          : '♪ playlist muru. carregada';
+      whisperMessenger(root, msg, 2600);
+      showMuruToast(msg);
+      window.setTimeout(() => document.body.classList.remove('egg-crt'), 1200);
+    });
   });
 }
 
@@ -141,8 +363,164 @@ function initFloppyEgg(root) {
   const fine = window.matchMedia('(hover: hover) and (pointer: fine)');
   if (!fine.matches) return;
   floppy.style.pointerEvents = 'auto';
-  floppy.style.cursor = 'pointer';
-  floppy.addEventListener('click', () => {
-    showMuruToast('disquete ejetado com sucesso (1.44 MB de saudade)');
+  floppy.addEventListener('click', (event) => {
+    withEggBusy(2200, () => {
+      floppy.classList.add('egg-eject');
+      screenShake(300);
+      spawnStickerBurst({
+        count: 10,
+        mode: 'burst',
+        origin: { x: event.clientX, y: event.clientY },
+        sources: STICKER_FILES.filter((s) => /star|bone|speech|cloud|icecream/.test(s)),
+      });
+      whisperMessenger(root, 'disquete ejetado · 1.44 MB de saudade', 3000);
+      showMuruToast('ejetando…');
+      window.setTimeout(() => floppy.classList.remove('egg-eject'), 1400);
+    });
   });
+}
+
+function initEnvelopeEgg(root) {
+  const envelope = root.querySelector('.deco--envelope');
+  if (!envelope) return;
+  envelope.classList.add('egg-hover');
+  envelope.style.pointerEvents = 'auto';
+  envelope.addEventListener('click', (event) => {
+    withEggBusy(2400, () => {
+      envelope.classList.add('egg-bounce');
+      spawnStickerBurst({
+        count: 14,
+        mode: 'burst',
+        origin: { x: event.clientX, y: event.clientY },
+        sources: STICKER_FILES.filter((s) => /heart|speech|ghost|star|frog|cat/.test(s)),
+      });
+      whisperMessenger(root, 'Você tem 1 recado novo! ♥', 3400);
+      flashOverlay('pink', 600);
+      showMuruToast('1 mensagem na caixa de entrada');
+      window.setTimeout(() => envelope.classList.remove('egg-bounce'), 900);
+    });
+  });
+}
+
+function initCrtEgg(root) {
+  const crt = root.querySelector('.deco--crt');
+  if (!crt) return;
+  crt.classList.add('egg-hover');
+  crt.style.pointerEvents = 'auto';
+  crt.addEventListener('click', (event) => {
+    withEggBusy(2000, () => {
+      document.body.classList.add('egg-crt');
+      screenShake(500);
+      spawnStickerBurst({
+        count: 12,
+        mode: 'rain',
+        sources: STICKER_FILES.filter((s) => /eyeball|eyes|ghost|skull|cat|frog/.test(s)),
+      });
+      whisperMessenger(root, 'sinal analógico · sem buffering de alma', 3000);
+      showMuruToast('CRT aquecendo…');
+      window.setTimeout(() => document.body.classList.remove('egg-crt'), 1400);
+    });
+  });
+}
+
+/** BuddyPoke espiando atrás do player / messenger, some e reaparece noutro canto. */
+function initBuddyPokePeek(root) {
+  if (prefersReducedMotion()) return;
+  if (window.matchMedia('(max-width: 900px)').matches) return;
+
+  const hosts = [
+    root.querySelector('#muru-mp4'),
+    root.querySelector('[data-messenger]'),
+  ].filter(Boolean);
+  if (!hosts.length) return;
+
+  const buddy = document.createElement('img');
+  buddy.className = 'egg-buddypoke';
+  buddy.src = '/assets/decorations/pixel/buddypoke-peek.png';
+  buddy.alt = '';
+  buddy.decoding = 'async';
+  buddy.setAttribute('aria-hidden', 'true');
+  buddy.draggable = false;
+  buddy.dataset.state = 'hidden';
+
+  const spots = ['top', 'top-left', 'top-right', 'side-left', 'side-right'];
+  let hideTimer = null;
+  let loopTimer = null;
+  let lastKey = '';
+
+  function placeBehind(host, spot) {
+    const parent = host.parentElement;
+    if (!parent) return;
+    if (getComputedStyle(parent).position === 'static') {
+      parent.style.position = 'relative';
+    }
+    parent.appendChild(buddy);
+
+    const hostZ = Number.parseInt(getComputedStyle(host).zIndex, 10);
+    buddy.style.zIndex = String(Number.isFinite(hostZ) ? Math.max(0, hostZ - 1) : 2);
+
+    const w = host.offsetWidth;
+    const h = host.offsetHeight;
+    const left = host.offsetLeft;
+    const top = host.offsetTop;
+
+    buddy.dataset.spot = spot;
+    buddy.style.width = `${Math.min(118, Math.max(72, w * 0.42))}px`;
+
+    // Posição “atrás” do host — só a cabecinha vaza pra fora
+    if (spot === 'top') {
+      buddy.style.left = `${left + w * 0.28}px`;
+      buddy.style.top = `${top - 8}px`;
+    } else if (spot === 'top-left') {
+      buddy.style.left = `${left + w * 0.08}px`;
+      buddy.style.top = `${top - 6}px`;
+    } else if (spot === 'top-right') {
+      buddy.style.left = `${left + w * 0.52}px`;
+      buddy.style.top = `${top - 6}px`;
+    } else if (spot === 'side-left') {
+      buddy.style.left = `${left - 28}px`;
+      buddy.style.top = `${top + h * 0.12}px`;
+    } else {
+      buddy.style.left = `${left + w - 36}px`;
+      buddy.style.top = `${top + h * 0.1}px`;
+    }
+  }
+
+  function hideBuddy() {
+    buddy.dataset.state = 'hiding';
+    window.clearTimeout(hideTimer);
+    hideTimer = window.setTimeout(() => {
+      buddy.dataset.state = 'hidden';
+    }, 480);
+  }
+
+  function showPeek() {
+    if (document.body.classList.contains('egg-busy')) {
+      scheduleNext(4000);
+      return;
+    }
+    const host = pick(hosts);
+    let spot = pick(spots);
+    const key = `${host.id || host.className}:${spot}`;
+    if (key === lastKey && spots.length > 1) {
+      spot = pick(spots.filter((s) => s !== spot));
+    }
+    lastKey = `${host.id || host.className}:${spot}`;
+
+    placeBehind(host, spot);
+    // força reflow pra animação pegar
+    void buddy.offsetWidth;
+    buddy.dataset.state = 'peek';
+
+    const visibleFor = rand(1600, 3200);
+    hideTimer = window.setTimeout(hideBuddy, visibleFor);
+    scheduleNext(visibleFor + rand(7000, 16000));
+  }
+
+  function scheduleNext(delay) {
+    window.clearTimeout(loopTimer);
+    loopTimer = window.setTimeout(showPeek, delay);
+  }
+
+  scheduleNext(rand(5000, 11000));
 }

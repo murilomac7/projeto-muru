@@ -187,7 +187,8 @@ body.page-y2k {
 
 .decoration-left .muru-mp4,
 .decoration-left .egg-hover,
-.decoration-right .egg-smiley {
+.decoration-right .egg-smiley,
+.decoration-right .egg-hover {
   pointer-events: auto;
 }
 
@@ -1394,6 +1395,8 @@ body.page-y2k {
   body.page-y2k [data-egg],
   body.page-y2k .egg-hover,
   body.page-y2k .egg-smiley,
+  body.page-y2k .deco--envelope,
+  body.page-y2k .deco--crt,
   body.page-y2k .btn,
   body.page-y2k .btn-construction,
   body.page-y2k .muru-mp4__ctrl,
@@ -1553,6 +1556,263 @@ button.btn-construction {
   opacity: 1;
 }
 
+.egg-fx {
+  position: fixed;
+  inset: 0;
+  z-index: 45;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+/* BuddyPoke espiando atrás do player / messenger */
+.egg-buddypoke {
+  position: absolute;
+  display: block;
+  height: auto;
+  pointer-events: none;
+  user-select: none;
+  filter: drop-shadow(0 4px 6px rgba(40, 30, 70, 0.22));
+  opacity: 0;
+  transform: translateY(42%) scale(0.92);
+  transition:
+    opacity 420ms ease,
+    transform 520ms cubic-bezier(0.2, 0.85, 0.3, 1);
+  z-index: 2;
+}
+
+.egg-buddypoke[data-state="peek"] {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+.egg-buddypoke[data-state="hiding"] {
+  opacity: 0;
+  transform: translateY(48%) scale(0.9);
+  transition-duration: 380ms;
+}
+
+.egg-buddypoke[data-state="hidden"] {
+  opacity: 0;
+  transform: translateY(55%) scale(0.88);
+  visibility: hidden;
+  transition: none;
+}
+
+.egg-buddypoke[data-spot="side-left"][data-state="peek"] {
+  transform: translate(10%, 0) rotate(-8deg) scale(1);
+}
+
+.egg-buddypoke[data-spot="side-left"][data-state="hiding"],
+.egg-buddypoke[data-spot="side-left"][data-state="hidden"] {
+  transform: translate(55%, 8%) rotate(-8deg) scale(0.9);
+}
+
+.egg-buddypoke[data-spot="side-right"][data-state="peek"] {
+  transform: translate(-10%, 0) rotate(8deg) scale(1);
+}
+
+.egg-buddypoke[data-spot="side-right"][data-state="hiding"],
+.egg-buddypoke[data-spot="side-right"][data-state="hidden"] {
+  transform: translate(-55%, 8%) rotate(8deg) scale(0.9);
+}
+
+.egg-sticker {
+  position: absolute;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  filter: drop-shadow(0 3px 0 rgba(40, 30, 70, 0.25));
+  will-change: transform, opacity;
+}
+
+.egg-sticker--rain {
+  animation-name: egg-sticker-rain;
+  animation-timing-function: cubic-bezier(0.2, 0.7, 0.3, 1);
+  animation-fill-mode: forwards;
+}
+
+.egg-sticker--burst {
+  animation-name: egg-sticker-burst;
+  animation-timing-function: cubic-bezier(0.15, 0.85, 0.3, 1);
+  animation-fill-mode: forwards;
+}
+
+@keyframes egg-sticker-rain {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) rotate(0deg) scale(0.6);
+  }
+  12% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--egg-drift, 0), var(--egg-fall, 110vh))
+      rotate(var(--egg-spin, 180deg)) scale(1);
+  }
+}
+
+@keyframes egg-sticker-burst {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.4) rotate(0deg);
+  }
+  18% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(
+        calc(-50% + var(--egg-tx, 0)),
+        calc(-50% + var(--egg-ty, 0))
+      )
+      scale(1.05) rotate(var(--egg-spin, 200deg));
+  }
+}
+
+.egg-flash {
+  position: absolute;
+  inset: 0;
+  animation: egg-flash-fade 0.7s ease-out both;
+}
+
+.egg-flash--pink {
+  background: radial-gradient(
+    circle at 50% 40%,
+    rgba(255, 47, 159, 0.35),
+    rgba(255, 47, 159, 0) 62%
+  );
+}
+
+.egg-flash--holo {
+  background: linear-gradient(
+    120deg,
+    rgba(120, 220, 255, 0.28),
+    rgba(255, 120, 220, 0.28),
+    rgba(180, 255, 170, 0.22)
+  );
+  mix-blend-mode: soft-light;
+}
+
+@keyframes egg-flash-fade {
+  0% {
+    opacity: 0;
+  }
+  25% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes egg-shake-kf {
+  0%,
+  100% {
+    transform: translate(0, 0);
+  }
+  20% {
+    transform: translate(-3px, 1px);
+  }
+  40% {
+    transform: translate(3px, -2px);
+  }
+  60% {
+    transform: translate(-2px, 2px);
+  }
+  80% {
+    transform: translate(2px, -1px);
+  }
+}
+
+body.egg-shake .page-layout {
+  animation: egg-shake-kf 0.45s linear;
+}
+
+body.egg-secret {
+  filter: saturate(1.25) contrast(1.05);
+}
+
+body.egg-crt::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 44;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 0.08) 0,
+    rgba(0, 0, 0, 0.08) 1px,
+    transparent 1px,
+    transparent 3px
+  );
+  mix-blend-mode: multiply;
+  animation: egg-flash-fade 1.2s ease-out both;
+}
+
+.egg-wiggle {
+  animation: egg-wiggle-kf 0.7s ease;
+}
+
+@keyframes egg-wiggle-kf {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  20% {
+    transform: rotate(-8deg) scale(1.04);
+  }
+  50% {
+    transform: rotate(8deg) scale(1.06);
+  }
+  80% {
+    transform: rotate(-4deg);
+  }
+}
+
+.egg-eject {
+  animation: egg-eject-kf 1.2s ease both;
+  z-index: 6 !important;
+}
+
+@keyframes egg-eject-kf {
+  0% {
+    transform: translateX(-50%) rotate(12deg);
+  }
+  35% {
+    transform: translateX(-50%) translateY(-18px) rotate(-8deg) scale(1.15);
+  }
+  70% {
+    transform: translateX(-50%) translateY(-120px) rotate(25deg) scale(0.7);
+    opacity: 0.2;
+  }
+  100% {
+    transform: translateX(-50%) rotate(12deg);
+    opacity: 1;
+  }
+}
+
+.egg-bounce {
+  animation: egg-bounce-kf 0.8s ease;
+}
+
+@keyframes egg-bounce-kf {
+  0%,
+  100% {
+    transform: translateX(-50%) rotate(10deg);
+  }
+  40% {
+    transform: translateX(-50%) translateY(-14px) rotate(-6deg) scale(1.12);
+  }
+  70% {
+    transform: translateX(-50%) translateY(4px) rotate(12deg);
+  }
+}
+
+.muru-messenger__bubble.egg-messenger-pop {
+  outline: 2px solid #ff2f9f;
+  background: #fff7fb;
+}
+
 @keyframes egg-sparkle-burst {
   0% {
     opacity: 0;
@@ -1588,6 +1848,20 @@ body.egg-celebrate::after {
 
   .muru-toast {
     transition: none;
+  }
+
+  .egg-sticker,
+  body.egg-shake .page-layout,
+  .egg-wiggle,
+  .egg-eject,
+  .egg-bounce,
+  body.egg-crt::before,
+  .egg-flash {
+    animation: none !important;
+  }
+
+  .egg-buddypoke {
+    display: none !important;
   }
 }
 

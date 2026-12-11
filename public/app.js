@@ -252,7 +252,11 @@ form?.addEventListener('submit', async (event) => {
     }
 
     setStatus('success', payload?.message || 'Quase lá! Confira seu e-mail para confirmar sua inscrição.');
-    celebrateWaitlistSuccess();
+    const submitRect = submitBtn.getBoundingClientRect();
+    celebrateWaitlistSuccess({
+      clientX: submitRect.left + submitRect.width / 2,
+      clientY: submitRect.top + submitRect.height / 2,
+    });
     sharePanel.hidden = false;
     resetTurnstile();
   } catch {
