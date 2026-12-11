@@ -1,6 +1,7 @@
 import { wireShareButtons } from './share.js';
 import { initMuruMp4 } from './player.js';
 import { celebrateWaitlistSuccess, initLandingEggs } from './eggs.js';
+import { initWaitlistCounter } from './counter.js';
 
 const form = document.getElementById('waitlist-form');
 const emailInput = document.getElementById('email');
@@ -273,3 +274,4 @@ syncOptionalConsents();
 setupTurnstile();
 initMuruMp4(document);
 initLandingEggs(document);
+initWaitlistCounter(document);

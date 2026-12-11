@@ -46,6 +46,11 @@ export const config = {
   ),
   databaseUrl,
   waitlistEnabled: bool(process.env.WAITLIST_ENABLED, true),
+  waitlistCounter: {
+    enabled: bool(process.env.WAITLIST_COUNTER_ENABLED, true),
+    minCount: Math.max(0, Number(process.env.WAITLIST_COUNTER_MIN_COUNT) || 50),
+    cacheTtlMs: Math.max(5_000, Number(process.env.WAITLIST_COUNTER_CACHE_TTL_MS) || 60_000),
+  },
   mail: {
     host: process.env.SMTP_HOST || '',
     port: Number(process.env.SMTP_PORT) || 465,

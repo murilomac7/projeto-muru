@@ -377,6 +377,18 @@ class MemoryStore {
     return count;
   }
 
+  /** Inscrições confirmadas/ativas (não conta pending/cancelled/expiradas). */
+  async countConfirmedActive() {
+    const now = Date.now();
+    let count = 0;
+    for (const entry of this.byId.values()) {
+      if (!['confirmed', 'invited'].includes(entry.status)) continue;
+      if (entry.expiresAt && new Date(entry.expiresAt).getTime() < now) continue;
+      count += 1;
+    }
+    return count;
+  }
+
   async deferPendingMailJobs(nextAttemptAt) {
     let deferred = 0;
     for (const job of this.mailJobs.values()) {
@@ -940,6 +952,17 @@ class PostgresStore {
        WHERE status = 'sent'
          AND sent_at IS NOT NULL
          AND sent_at >= date_trunc('day', NOW() AT TIME ZONE 'UTC') AT TIME ZONE 'UTC'`,
+    );
+    return rows[0]?.count || 0;
+  }
+
+  /** Inscrições confirmadas/ativas (não conta pending/cancelled/expiradas). */
+  async countConfirmedActive() {
+    const { rows } = await this.pool.query(
+      `SELECT COUNT(*)::int AS count
+       FROM waitlist_entries
+       WHERE status IN ('confirmed', 'invited')
+         AND (expires_at IS NULL OR expires_at > NOW())`,
     );
     return rows[0]?.count || 0;
   }

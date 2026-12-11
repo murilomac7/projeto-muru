@@ -807,6 +807,113 @@ body.page-y2k {
   color: #c4006d;
 }
 
+/* Contador público estilo visitor counter 2000s */
+.waitlist-counter {
+  display: grid;
+  justify-items: center;
+  gap: 0.75rem;
+  margin: 2.25rem auto 0.5rem;
+  padding: 1.1rem 0.75rem 0.35rem;
+  max-width: 26rem;
+  text-align: center;
+}
+
+.waitlist-counter[hidden] {
+  display: none !important;
+}
+
+.waitlist-counter__lead,
+.waitlist-counter__caption {
+  margin: 0;
+  color: var(--muted, #7a4a66);
+  font-family: "Tahoma", "Segoe UI", sans-serif;
+  font-size: 0.92rem;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.waitlist-counter__caption {
+  font-size: 0.86rem;
+  opacity: 0.92;
+}
+
+.waitlist-counter__digits {
+  display: inline-flex;
+  gap: 0.28rem;
+  padding: 0.45rem 0.5rem;
+  border: 3px solid #2a2040;
+  border-radius: 0.2rem;
+  background:
+    linear-gradient(180deg, #3a3148 0%, #1a1524 55%, #0e0b14 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    inset 0 -2px 0 rgba(0, 0, 0, 0.45),
+    4px 4px 0 #ff8fc8,
+    0 8px 18px rgba(40, 20, 60, 0.22);
+}
+
+.waitlist-counter__digit {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.55rem;
+  height: 2.05rem;
+  padding: 0 0.2rem;
+  border: 2px solid #4a3f5e;
+  border-radius: 0.12rem;
+  background:
+    linear-gradient(180deg, #15101c 0%, #050308 100%);
+  color: #ff4fb0;
+  font-family: "Courier New", "Lucida Console", ui-monospace, monospace;
+  font-size: 1.55rem;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  text-shadow:
+    0 0 6px rgba(255, 79, 176, 0.55),
+    0 1px 0 #7a0050;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.04);
+}
+
+.waitlist-counter__digit.is-flip {
+  animation: counter-digit-flip 420ms ease;
+}
+
+@keyframes counter-digit-flip {
+  0% {
+    transform: translateY(-0.35rem);
+    opacity: 0.35;
+    filter: brightness(1.4);
+  }
+  55% {
+    transform: translateY(0.08rem);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(0);
+  }
+}
+
+@media (max-width: 720px) {
+  .waitlist-counter {
+    margin-top: 1.75rem;
+    max-width: 100%;
+    padding-inline: 0.25rem;
+  }
+
+  .waitlist-counter__digit {
+    min-width: 1.35rem;
+    height: 1.85rem;
+    font-size: 1.45rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .waitlist-counter__digit.is-flip {
+    animation: none;
+  }
+}
+
 .page-y2k .site-footer {
   display: grid;
   justify-items: center;

@@ -1,4 +1,5 @@
 import { wireShareButtons } from './share.js';
+import { celebrateCounterJoin } from './counter.js';
 
 const params = new URLSearchParams(window.location.search);
 const token = params.get('token') || '';
@@ -80,6 +81,7 @@ confirmBtn?.addEventListener('click', async () => {
     setStatus('success', 'Inscrição confirmada.');
     confirmBtn.hidden = true;
     sharePanel.hidden = false;
+    celebrateCounterJoin(document);
   } catch {
     setStatus('error', MESSAGES.failure);
   } finally {

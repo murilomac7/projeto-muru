@@ -142,6 +142,13 @@ export async function sendInviteToEntry(store, entry, { inviteUrl } = {}) {
   return result;
 }
 
+/** Cache em memória do contador público (TTL configurável, padrão 60s). */
+let counterCache = { at: 0, count: null };
+
+export function invalidateWaitlistCounterCache() {
+  counterCache = { at: 0, count: null };
+}
+
 export function createWaitlistRouter(store) {
   const router = Router();
 
@@ -154,6 +161,46 @@ export function createWaitlistRouter(store) {
       error: 'rate_limited',
       message: 'Foram muitas tentativas em pouco tempo. Tente novamente daqui a pouco.',
     },
+  });
+
+  const counterLimiter = rateLimit({
+    windowMs: 60 * 1000,
+    max: 30,
+    standardHeaders: true,
+    legacyHeaders: false,
+    message: {
+      error: 'rate_limited',
+      message: 'Muitas consultas. Tente novamente em instantes.',
+    },
+  });
+
+  /** Total agregado de confirmados ativos — sem e-mails ou IDs. */
+  router.get('/count', counterLimiter, async (_req, res) => {
+    try {
+      if (!config.waitlistCounter.enabled) {
+        return res.json({ visible: false });
+      }
+
+      const now = Date.now();
+      let count = counterCache.count;
+      if (count === null || now - counterCache.at >= config.waitlistCounter.cacheTtlMs) {
+        count = await store.countConfirmedActive();
+        counterCache = { at: now, count };
+      }
+
+      const visible = count >= config.waitlistCounter.minCount;
+      if (!visible) {
+        return res.json({ visible: false });
+      }
+
+      return res.json({ visible: true, count });
+    } catch (error) {
+      console.error('[muru] waitlist counter error', error.message);
+      return res.status(503).json({
+        error: 'unavailable',
+        visible: false,
+      });
+    }
   });
 
   router.post('/', limiter, async (req, res) => {
@@ -323,6 +370,8 @@ export function createWaitlistRouter(store) {
           message: 'Esse link não está mais disponível. Você pode pedir um novo.',
         });
       }
+
+      invalidateWaitlistCounterCache();
 
       return res.json({
         status: 'confirmed',

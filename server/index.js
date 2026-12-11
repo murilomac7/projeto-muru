@@ -268,6 +268,9 @@ app.use((error, req, res, _next) => {
 app.listen(config.port, '0.0.0.0', () => {
   console.info(`[muru] ouvindo em 0.0.0.0:${config.port}`);
   console.info(`[muru] WAITLIST_ENABLED=${config.waitlistEnabled}`);
+  console.info(
+    `[muru] WAITLIST_COUNTER enabled=${config.waitlistCounter.enabled} min=${config.waitlistCounter.minCount}`,
+  );
   console.info(`[muru] SMTP=${smtpConfigured()}`);
   console.info(`[muru] TURNSTILE=${turnstileConfigured()} required=${config.turnstile.required}`);
   console.info(`[muru] PUBLIC_BASE_URL=${config.publicBaseUrl}`);
