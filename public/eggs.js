@@ -174,9 +174,35 @@ function whisperMessenger(root, text, restoreMs = 3200) {
   }, restoreMs);
 }
 
+function showPioneerSealCard({ title = 'Pioneiro da Muru', subtitle = 'Desde antes de existir.' } = {}) {
+  const existing = document.querySelector('.pioneer-seal-card');
+  if (existing) existing.remove();
+
+  const card = document.createElement('div');
+  card.className = 'pioneer-seal-card';
+  card.setAttribute('role', 'status');
+  card.innerHTML = `
+    <img class="pioneer-seal-card__star" src="/assets/decorations/pixel/stickers/star.png" alt="" width="48" height="48" decoding="async" />
+    <div class="pioneer-seal-card__text">
+      <p class="pioneer-seal-card__title">${title}</p>
+      <p class="pioneer-seal-card__sub">${subtitle}</p>
+      <p class="pioneer-seal-card__note">selo exclusivo de pré-lançamento</p>
+    </div>
+  `;
+  document.body.appendChild(card);
+  requestAnimationFrame(() => {
+    card.dataset.show = 'true';
+  });
+  window.setTimeout(() => {
+    delete card.dataset.show;
+    window.setTimeout(() => card.remove(), 320);
+  }, prefersReducedMotion() ? 2800 : 4800);
+}
+
 export function celebrateWaitlistSuccess(event) {
   const line = pick(TOAST_SUCCESS);
   showMuruToast(line);
+  showPioneerSealCard();
   document.body.classList.add('egg-celebrate');
   window.setTimeout(
     () => document.body.classList.remove('egg-celebrate'),

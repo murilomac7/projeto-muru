@@ -914,6 +914,84 @@ body.page-y2k {
   }
 }
 
+/* Selo Pioneiro da Muru (celebração pós-inscrição) */
+.pioneer-seal-card {
+  position: fixed;
+  left: 50%;
+  bottom: 5.5rem;
+  z-index: 42;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: min(22rem, calc(100% - 2rem));
+  padding: 0.75rem 0.9rem;
+  border: 2px solid #c49b4a;
+  border-radius: 0.55rem;
+  background: linear-gradient(180deg, #fffdf6 0%, #fff1d6 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    4px 4px 0 #ff8fc8,
+    0 12px 28px rgba(80, 40, 20, 0.18);
+  transform: translate(-50%, 120%);
+  opacity: 0;
+  transition:
+    transform 280ms ease,
+    opacity 280ms ease;
+  pointer-events: none;
+}
+
+.pioneer-seal-card[data-show='true'] {
+  transform: translate(-50%, 0);
+  opacity: 1;
+}
+
+.pioneer-seal-card__star {
+  flex: 0 0 auto;
+  width: 3rem;
+  height: auto;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+.pioneer-seal-card__text {
+  min-width: 0;
+  text-align: left;
+}
+
+.pioneer-seal-card__title,
+.pioneer-seal-card__sub,
+.pioneer-seal-card__note {
+  margin: 0;
+  font-family: "Tahoma", "Segoe UI", sans-serif;
+}
+
+.pioneer-seal-card__title {
+  color: #5c3a1c;
+  font-size: 1rem;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.pioneer-seal-card__sub {
+  margin-top: 0.15rem;
+  color: #8c6e46;
+  font-size: 0.86rem;
+  font-weight: 700;
+}
+
+.pioneer-seal-card__note {
+  margin-top: 0.3rem;
+  color: #a08660;
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pioneer-seal-card {
+    transition: none;
+  }
+}
+
 .page-y2k .site-footer {
   display: grid;
   justify-items: center;

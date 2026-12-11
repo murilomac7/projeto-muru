@@ -96,6 +96,13 @@ export function celebrateCounterJoin(root = document) {
   banner.className = 'confirm-celebrate';
   banner.setAttribute('role', 'status');
   banner.innerHTML = `
+    <div class="confirm-celebrate__seal">
+      <img src="/assets/decorations/pixel/stickers/star.png" width="40" height="40" alt="" decoding="async" />
+      <div>
+        <p class="confirm-celebrate__seal-title">Pioneiro da Muru</p>
+        <p class="confirm-celebrate__seal-sub">Desde antes de existir.</p>
+      </div>
+    </div>
     <p class="confirm-celebrate__msg">Agora você faz parte disso! xD</p>
     <div class="confirm-celebrate__stars" aria-hidden="true">
       <span>★</span><span>★</span><span>★</span><span>★</span><span>★</span>

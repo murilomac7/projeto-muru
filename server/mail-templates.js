@@ -65,6 +65,20 @@ function ctaButton(href, label) {
   </table>`;
 }
 
+function pioneerSealHtml() {
+  const sealUrl = `${config.publicBaseUrl}/assets/decorations/pixel/pioneer-seal.png`;
+  return `
+    <table role="presentation" cellspacing="0" cellpadding="0" border="0" style="margin:18px 0 8px;">
+      <tr>
+        <td>
+          <img src="${escapeHtml(sealUrl)}" width="320" height="80" alt="Pioneiro da Muru — Desde antes de existir." style="display:block;border:0;max-width:100%;height:auto;" />
+        </td>
+      </tr>
+    </table>
+    <p style="margin:0 0 14px;font-size:13px;color:#60586a;">Selo exclusivo de pré-lançamento — quem entra agora carrega essa história na comunidade.</p>
+  `;
+}
+
 export function buildConfirmationEmail({ confirmUrl, cancelUrl }) {
   const privacy = config.privacy.contactEmail;
   const subject = 'Só falta confirmar seu e-mail';
@@ -72,6 +86,9 @@ export function buildConfirmationEmail({ confirmUrl, cancelUrl }) {
     'Oi! Que bom que você quer fazer parte do Projeto Muru.',
     '',
     'Confirme seu e-mail para entrar na nossa lista de espera. Quando chegar sua vez, a gente te avisa.',
+    '',
+    'Pioneiro da Muru — Desde antes de existir.',
+    'Selo exclusivo de pré-lançamento pra quem entra agora.',
     '',
     `Confirmar meu e-mail: ${confirmUrl}`,
     '',
@@ -84,11 +101,12 @@ export function buildConfirmationEmail({ confirmUrl, cancelUrl }) {
 
   const html = layout({
     title: subject,
-    preheader: 'Confirme seu e-mail para entrar na lista de espera do Projeto Muru.',
+    preheader: 'Confirme seu e-mail e garanta seu selo de Pioneiro da Muru.',
     bodyHtml: `
       <p style="margin:0 0 12px;font-family:Georgia,'Iowan Old Style',serif;font-size:24px;line-height:1.25;color:#292333;">Só falta confirmar seu e-mail</p>
       <p style="margin:0 0 12px;">Oi! Que bom que você quer fazer parte do Projeto Muru.</p>
-      <p style="margin:0;">Confirme seu e-mail para entrar na nossa lista de espera. Quando chegar sua vez, a gente te avisa.</p>
+      <p style="margin:0 0 8px;">Confirme seu e-mail para entrar na nossa lista de espera. Quando chegar sua vez, a gente te avisa.</p>
+      ${pioneerSealHtml()}
       ${ctaButton(confirmUrl, 'Confirmar meu e-mail')}
       <p style="margin:0 0 12px;font-size:14px;color:#60586a;">Se o botão não funcionar, use este link:<br /><a href="${escapeHtml(confirmUrl)}" style="color:#6943a5;word-break:break-all;">${escapeHtml(confirmUrl)}</a></p>
       <p style="margin:0 0 12px;font-size:14px;"><a href="${escapeHtml(cancelUrl)}" style="color:#6943a5;">Sair da lista de espera</a></p>

@@ -640,6 +640,44 @@ a:hover {
     transform 280ms ease;
 }
 
+.confirm-celebrate__seal {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  margin: 0 0 0.7rem;
+  padding: 0.55rem 0.65rem;
+  border: 2px solid #c49b4a;
+  border-radius: 0.45rem;
+  background: linear-gradient(180deg, #fffdf6 0%, #fff1d6 100%);
+  text-align: left;
+}
+
+.confirm-celebrate__seal img {
+  width: 2.5rem;
+  height: auto;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+.confirm-celebrate__seal-title,
+.confirm-celebrate__seal-sub {
+  margin: 0;
+  font-family: "Tahoma", "Segoe UI", sans-serif;
+}
+
+.confirm-celebrate__seal-title {
+  color: #5c3a1c;
+  font-size: 0.95rem;
+  font-weight: 800;
+}
+
+.confirm-celebrate__seal-sub {
+  margin-top: 0.12rem;
+  color: #8c6e46;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
 .confirm-celebrate__msg {
   margin: 0;
   color: #b00068;
