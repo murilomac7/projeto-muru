@@ -2,6 +2,7 @@ import { wireShareButtons } from './share.js';
 import { initMuruMp4 } from './player.js';
 import { celebrateWaitlistSuccess, initLandingEggs } from './eggs.js';
 import { initWaitlistCounter } from './counter.js';
+import { initCloudflareAnalytics } from './analytics.js';
 
 const form = document.getElementById('waitlist-form');
 const emailInput = document.getElementById('email');
@@ -122,10 +123,19 @@ function loadTurnstileScript() {
   });
 }
 
-async function setupTurnstile() {
+async function setupPrivacyIntegrations() {
   try {
     const res = await fetch('/api/privacy-meta');
     const data = await res.json();
+
+    try {
+      if (data?.analytics?.enabled && data?.analytics?.token) {
+        initCloudflareAnalytics(data.analytics.token);
+      }
+    } catch {
+      /* analytics nunca bloqueia o formulário */
+    }
+
     turnstile.required = Boolean(data?.turnstile?.required && data?.turnstile?.siteKey);
     turnstile.siteKey = data?.turnstile?.siteKey || '';
 
@@ -350,7 +360,7 @@ resendLinkBtn?.addEventListener('click', async () => {
 });
 
 syncOptionalConsents();
-setupTurnstile();
+setupPrivacyIntegrations();
 initMuruMp4(document);
 initLandingEggs(document);
 initWaitlistCounter(document);

@@ -82,7 +82,7 @@ export const config = {
       'MURILO MOURA MACEDO DESENVOLVIMENTO DE SOFTWARE LTDA',
     controllerCnpj: process.env.PRIVACY_CONTROLLER_CNPJ || '60.305.641/0001-86',
     contactEmail: privacyEmail,
-    noticeVersion: process.env.PRIVACY_NOTICE_VERSION || CONSENT_VERSION,
+    noticeVersion: process.env.PRIVACY_NOTICE_VERSION || '2026-12-11-v2',
     lastUpdated: process.env.PRIVACY_LAST_UPDATED || '11/12/2026',
     mailProvider: 'Hostinger',
     mailProviderNote:
@@ -115,6 +115,10 @@ export const config = {
       .map((item) => item.trim())
       .filter(Boolean),
   },
+  /** Token público do Cloudflare Web Analytics (só ativa em production). */
+  cloudflareAnalytics: {
+    token: String(process.env.CLOUDFLARE_ANALYTICS_TOKEN || '').trim(),
+  },
   emailRateLimitMax: Number(process.env.EMAIL_RATE_LIMIT_MAX) || 5,
   emailRateLimitWindowMs: Number(process.env.EMAIL_RATE_LIMIT_WINDOW_MS) || 60 * 60 * 1000,
   inviteUrlAllowlist: String(process.env.INVITE_URL_ALLOWLIST || '')
@@ -125,6 +129,11 @@ export const config = {
 
 export function turnstileConfigured() {
   return Boolean(config.turnstile.siteKey && config.turnstile.secretKey);
+}
+
+/** Web Analytics: production + token configurado. Token é público por design da Cloudflare. */
+export function cloudflareAnalyticsEnabled() {
+  return config.nodeEnv === 'production' && Boolean(config.cloudflareAnalytics.token);
 }
 
 export function assertProductionReady() {

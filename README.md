@@ -36,7 +36,19 @@ DATABASE_URL=postgresql://... npm run dev
 3. `PUBLIC_BASE_URL=https://muru.macode.tech`
 4. SMTP Hostinger com `SMTP_USER=convites@macode.tech`, `SMTP_PASSWORD`, `SMTP_FROM`, `SMTP_FROM_NAME`
 5. `PRIVACY_EMAIL=privacidade@macode.tech`
-6. Deploy via GitHub ou `railway up`
+6. Opcional: `CLOUDFLARE_ANALYTICS_TOKEN` (Web Analytics; só ativa com `NODE_ENV=production`)
+7. Deploy via GitHub (auto-deploy)
+
+### Cloudflare Web Analytics
+
+- Variável: `CLOUDFLARE_ANALYTICS_TOKEN` (token público do dashboard Cloudflare)
+- Carrega **apenas** na landing (`app.js` → `analytics.js`), em produção, se o token existir
+- **Não** carrega em `/confirmar` nem `/sair` (páginas com tokens)
+- CSP pontual (sem wildcard / sem `unsafe-inline`):
+  - `script-src https://static.cloudflareinsights.com`
+  - `connect-src https://cloudflareinsights.com`
+- Falha do beacon não afeta inscrição
+- Política: `/privacidade` (seção de coleta / fornecedores)
 
 ### DNS do subdomínio `muru.macode.tech`
 

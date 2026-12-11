@@ -5,6 +5,7 @@ import helmet from 'helmet';
 import rateLimit from 'express-rate-limit';
 import {
   assertProductionReady,
+  cloudflareAnalyticsEnabled,
   config,
   smtpConfigured,
   turnstileConfigured,
@@ -58,18 +59,31 @@ const youtubeScriptOrigins = [
   'https://s.ytimg.com',
 ];
 
+/** Cloudflare Web Analytics (manual): hosts exatos, sem wildcard. */
+const analyticsScriptOrigins = cloudflareAnalyticsEnabled()
+  ? ['https://static.cloudflareinsights.com']
+  : [];
+const analyticsConnectOrigins = cloudflareAnalyticsEnabled()
+  ? ['https://cloudflareinsights.com']
+  : [];
+
 app.use(
   helmet({
     contentSecurityPolicy: {
       useDefaults: true,
       directives: {
         'default-src': ["'self'"],
-        'script-src': ["'self'", ...turnstileOrigins, ...youtubeScriptOrigins],
+        'script-src': [
+          "'self'",
+          ...turnstileOrigins,
+          ...youtubeScriptOrigins,
+          ...analyticsScriptOrigins,
+        ],
         'style-src': ["'self'"],
         'font-src': ["'self'", 'data:'],
         'img-src': ["'self'", 'data:', 'https://i.ytimg.com'],
         'media-src': ["'self'"],
-        'connect-src': ["'self'", ...turnstileOrigins],
+        'connect-src': ["'self'", ...turnstileOrigins, ...analyticsConnectOrigins],
         'frame-src': [...turnstileOrigins, ...youtubeOrigins],
         'frame-ancestors': ["'none'"],
         'base-uri': ["'self'"],
@@ -123,6 +137,7 @@ app.get('/api/health', async (_req, res) => {
     waitlistEnabled: config.waitlistEnabled,
     smtpConfigured: smtpConfigured(),
     turnstileConfigured: turnstileConfigured(),
+    analyticsConfigured: cloudflareAnalyticsEnabled(),
     uptimeSec: Math.floor((Date.now() - startedAt) / 1000),
     ts: new Date().toISOString(),
   });
@@ -154,6 +169,7 @@ app.get('/api/internal/status', async (req, res) => {
 });
 
 app.get('/api/privacy-meta', (_req, res) => {
+  const analyticsOn = cloudflareAnalyticsEnabled();
   res.json({
     brandName: config.privacy.brandName,
     controllerName: config.privacy.controllerName,
@@ -165,6 +181,11 @@ app.get('/api/privacy-meta', (_req, res) => {
     turnstile: {
       required: Boolean(config.turnstile.required && turnstileConfigured()),
       siteKey: turnstileConfigured() ? config.turnstile.siteKey : '',
+    },
+    analytics: {
+      enabled: analyticsOn,
+      /** Token público do beacon; só exposto quando analytics está ativo. */
+      token: analyticsOn ? config.cloudflareAnalytics.token : '',
     },
   });
 });
