@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <title>Muru — diagnóstico YouTube embed</title>
+    <link rel="stylesheet" href="/yt-diag.css" />
+  </head>
+  <body>
+    <h1>Diagnóstico YouTube (isolado)</h1>
+    <p class="note">
+      Sem player.js. Iframes nativos + IFrame API mínima. Controle oficial
+      <code>M7lc1UVf-VE</code> vs samples da playlist. Autoplay off, controls on, 200×200.
+    </p>
+
+    <h2>Contexto da página</h2>
+    <div id="meta" class="meta">carregando…</div>
+
+    <h2>Iframes nativos (sem IFrame API)</h2>
+    <div class="grid">
+      <div class="card">
+        <h3>Controle · youtube.com</h3>
+        <iframe
+          class="frame"
+          data-yt-native
+          data-host="www.youtube.com"
+          data-video-id="M7lc1UVf-VE"
+          title="controle youtube.com"
+          referrerpolicy="strict-origin-when-cross-origin"
+        ></iframe>
+      </div>
+      <div class="card">
+        <h3>Controle · youtube-nocookie.com</h3>
+        <iframe
+          class="frame"
+          data-yt-native
+          data-host="www.youtube-nocookie.com"
+          data-video-id="M7lc1UVf-VE"
+          title="controle nocookie"
+          referrerpolicy="strict-origin-when-cross-origin"
+        ></iframe>
+      </div>
+      <div class="card">
+        <h3>Playlist sample · In The End · youtube.com</h3>
+        <iframe
+          class="frame"
+          data-yt-native
+          data-host="www.youtube.com"
+          data-video-id="eVTXPUF4Oz4"
+          title="In The End youtube.com"
+          referrerpolicy="strict-origin-when-cross-origin"
+        ></iframe>
+      </div>
+      <div class="card">
+        <h3>Playlist sample · In The End · nocookie</h3>
+        <iframe
+          class="frame"
+          data-yt-native
+          data-host="www.youtube-nocookie.com"
+          data-video-id="eVTXPUF4Oz4"
+          title="In The End nocookie"
+          referrerpolicy="strict-origin-when-cross-origin"
+        ></iframe>
+      </div>
+    </div>
+
+    <h2>IFrame API (youtube.com vs nocookie + playlist)</h2>
+    <div id="api-grid" class="grid"></div>
+
+    <h2>Log</h2>
+    <div id="log" class="log"></div>
+
+    <script src="/yt-diag.js" type="module"></script>
+  </body>
+</html>

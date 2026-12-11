@@ -1,0 +1,75 @@
+body {
+  margin: 0;
+  padding: 1.25rem;
+  font: 14px/1.45 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  background: #111;
+  color: #eee;
+}
+
+h1 {
+  margin: 0 0 0.75rem;
+  font-size: 1.1rem;
+}
+
+h2 {
+  margin: 1.25rem 0 0.5rem;
+  font-size: 0.95rem;
+  color: #9cf;
+}
+
+.meta,
+.log {
+  white-space: pre-wrap;
+  word-break: break-word;
+  background: #1a1a1a;
+  border: 1px solid #333;
+  padding: 0.75rem;
+  margin: 0.5rem 0 1rem;
+}
+
+.grid {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+}
+
+.card {
+  border: 1px solid #333;
+  background: #181818;
+  padding: 0.75rem;
+}
+
+.card h3 {
+  margin: 0 0 0.5rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.frame {
+  width: 200px;
+  height: 200px;
+  min-width: 200px;
+  min-height: 200px;
+  border: 0;
+  background: #000;
+  display: block;
+}
+
+.status {
+  margin-top: 0.5rem;
+  font-size: 0.75rem;
+  color: #bbb;
+}
+
+.ok {
+  color: #6d6;
+}
+
+.bad {
+  color: #f66;
+}
+
+.note {
+  color: #aaa;
+  font-size: 0.8rem;
+}
