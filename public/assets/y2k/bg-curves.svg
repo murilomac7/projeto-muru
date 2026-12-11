@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000" fill="none" preserveAspectRatio="xMidYMid slice">
+  <!-- Pares de curvas suaves como no referência holográfico -->
+  <g stroke="#ffffff" stroke-linecap="round" fill="none">
+    <!-- arco superior -->
+    <path d="M-80 340 C280 120 520 120 820 280 C1080 420 1280 400 1680 220" stroke-width="3" opacity="0.55" />
+    <path d="M-80 380 C280 160 520 160 820 320 C1080 460 1280 440 1680 260" stroke-width="2.2" opacity="0.35" />
+    <!-- arco inferior esquerdo -->
+    <path d="M-100 780 C180 620 360 640 560 760 C720 860 820 900 980 980" stroke-width="3" opacity="0.5" />
+    <path d="M-100 820 C180 660 360 680 560 800 C720 900 820 940 980 1020" stroke-width="2.2" opacity="0.32" />
+    <!-- curva auxiliar direita -->
+    <path d="M900 920 C1100 780 1300 760 1700 860" stroke-width="2" opacity="0.28" />
+  </g>
+</svg>

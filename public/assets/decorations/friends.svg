@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 100" width="120" height="100">
+  <defs>
+    <radialGradient id="fb" cx="35%" cy="28%" r="70%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="55%" stop-color="#7ec8ff"/>
+      <stop offset="100%" stop-color="#3aa0e8"/>
+    </radialGradient>
+    <radialGradient id="fg" cx="35%" cy="28%" r="70%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="55%" stop-color="#9be87a"/>
+      <stop offset="100%" stop-color="#5cbc4a"/>
+    </radialGradient>
+  </defs>
+  <!-- back person (green) -->
+  <circle cx="46" cy="28" r="16" fill="url(#fg)" stroke="#ffffff" stroke-width="3"/>
+  <path d="M22 78 C22 54 70 54 70 78 Z" fill="url(#fg)" stroke="#ffffff" stroke-width="3"/>
+  <!-- front person (blue) -->
+  <circle cx="74" cy="32" r="18" fill="url(#fb)" stroke="#ffffff" stroke-width="3.5"/>
+  <path d="M46 86 C46 58 102 58 102 86 Z" fill="url(#fb)" stroke="#ffffff" stroke-width="3.5"/>
+  <ellipse cx="68" cy="26" rx="7" ry="4" fill="#ffffff" opacity="0.45"/>
+</svg>

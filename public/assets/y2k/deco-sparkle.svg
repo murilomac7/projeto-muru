@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" fill="none">
+  <!-- Sparkle Y2K / Aero  neutro, gráfico -->
+  <path
+    d="M32 4 C33.2 18 38 23 46 28 C38 33 33.2 38 32 52 C30.8 38 26 33 18 28 C26 23 30.8 18 32 4 Z"
+    fill="#ffffff"
+    fill-opacity="0.92"
+  />
+  <path
+    d="M50 14 C50.6 20 53 22.5 57 25 C53 27.5 50.6 30 50 36 C49.4 30 47 27.5 43 25 C47 22.5 49.4 20 50 14 Z"
+    fill="#ffffff"
+    fill-opacity="0.7"
+  />
+  <circle cx="14" cy="44" r="2.2" fill="#ffffff" fill-opacity="0.75" />
+</svg>

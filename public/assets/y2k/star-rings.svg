@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 200 200" fill="none" aria-hidden="true">
+  <!-- Estrela concêntrica Y2K — anéis do meio animáveis -->
+  <path class="star-ring star-ring--outer" d="M 100.00,8.00 L 122.34,69.26 L 187.50,71.57 L 136.14,111.74 L 154.08,174.43 L 100.00,138.00 L 45.92,174.43 L 63.86,111.74 L 12.50,71.57 L 77.66,69.26 Z" fill="#ff2f9f"/>
+  <path class="star-ring star-ring--band" d="M 100.00,24.00 L 118.22,74.92 L 172.28,76.51 L 129.48,109.58 L 144.67,161.49 L 100.00,131.00 L 55.33,161.49 L 70.52,109.58 L 27.72,76.51 L 81.78,74.92 Z" fill="#ffb7dc"/>
+  <path class="star-ring star-ring--mid-a" d="M 100.00,40.00 L 114.40,80.18 L 157.06,81.46 L 123.30,107.57 L 135.27,148.54 L 100.00,124.50 L 64.73,148.54 L 76.70,107.57 L 42.94,81.46 L 85.60,80.18 Z" fill="#ff2f9f"/>
+  <path class="star-ring star-ring--mid-b" d="M 100.00,56.00 L 110.58,85.44 L 141.85,86.40 L 117.12,105.56 L 125.86,135.60 L 100.00,118.00 L 74.14,135.60 L 82.88,105.56 L 58.15,86.40 L 89.42,85.44 Z" fill="#ffb7dc"/>
+  <path class="star-ring star-ring--core" d="M 100.00,72.00 L 106.76,90.70 L 126.63,91.35 L 110.94,103.55 L 116.46,122.65 L 100.00,111.50 L 83.54,122.65 L 89.06,103.55 L 73.37,91.35 L 93.24,90.70 Z" fill="#ff2f9f"/>
+  <path class="star-loop star-loop--1" d="M 100.00,24.00 L 118.22,74.92 L 172.28,76.51 L 129.48,109.58 L 144.67,161.49 L 100.00,131.00 L 55.33,161.49 L 70.52,109.58 L 27.72,76.51 L 81.78,74.92 Z" fill="none" stroke="#ffe6f4" stroke-width="2.2" stroke-linejoin="round" pathLength="100"/>
+  <path class="star-loop star-loop--2" d="M 100.00,40.00 L 114.40,80.18 L 157.06,81.46 L 123.30,107.57 L 135.27,148.54 L 100.00,124.50 L 64.73,148.54 L 76.70,107.57 L 42.94,81.46 L 85.60,80.18 Z" fill="none" stroke="#ffe6f4" stroke-width="2.2" stroke-linejoin="round" pathLength="100"/>
+  <path class="star-loop star-loop--3" d="M 100.00,56.00 L 110.58,85.44 L 141.85,86.40 L 117.12,105.56 L 125.86,135.60 L 100.00,118.00 L 74.14,135.60 L 82.88,105.56 L 58.15,86.40 L 89.42,85.44 Z" fill="none" stroke="#ffe6f4" stroke-width="2.2" stroke-linejoin="round" pathLength="100"/>
+</svg>

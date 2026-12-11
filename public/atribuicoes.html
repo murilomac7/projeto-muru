@@ -12,12 +12,18 @@
     <link rel="stylesheet" href="/y2k.css" />
   </head>
   <body class="page-y2k">
+    <div class="y2k-bg" aria-hidden="true">
+      <div class="y2k-bg__layer y2k-bg__holo"></div>
+      <div class="y2k-bg__layer y2k-bg__grid"></div>
+      <div class="y2k-bg__layer y2k-bg__glow"></div>
+      <div class="y2k-bg__layer y2k-bg__grain"></div>
+    </div>
     <a class="skip-link" href="#conteudo">Ir para o conteúdo</a>
 
-    <div class="frame" style="max-width: 46rem">
+    <div class="frame" style="max-width: 46rem; position: relative; z-index: 2">
       <header class="topbar">
         <a class="brand" href="/" aria-label="Projeto Muru — início">
-          <img class="brand-logo" src="/assets/y2k/logo-muru.png" width="300" height="123" alt="muru." />
+          <span class="brand-text">projeto muru<span>.</span></span>
         </a>
         <a class="btn-construction" href="/">
           <svg aria-hidden="true"><use href="/assets/icons/lucide-sprite.svg#i-wrench"></use></svg>
@@ -31,19 +37,42 @@
 
         <div class="attr-grid">
           <article class="attr-card">
-            <h2>Marca e mascote</h2>
+            <h2>Marca</h2>
             <p>
-              Logo <strong>muru.</strong>, fundo rosa e gatinho: assets fornecidos pelo Projeto Muru
-              para esta proposta visual.
+              Logo <strong>muru.</strong> (órbita e estrela) é asset original do Projeto Muru em
+              <code>/assets/y2k/logo-muru.png</code>.
+            </p>
+          </article>
+
+          <article class="attr-card">
+            <h2>Decoração pixel / internet anos 2000</h2>
+            <p>
+              Sprites em <code>/assets/decorations/pixel/</code> (CRT, disquete, CD, envelope, smiley,
+              cursor, ampulheta e sparkles) foram preparados a partir de ilustrações fornecidas pelo
+              time do Projeto Muru / MACODE. Detalhes de licença em
+              <code>/assets/decorations/licenses/LICENSES.md</code>.
+            </p>
+            <p>
+              A janela <strong>muru. messenger</strong> é composição original em HTML/CSS, inspirada
+              conceitualmente em mensageiros da época — sem copiar marca ou interface de terceiros.
             </p>
           </article>
 
           <article class="attr-card">
             <h2>Ícones Lucide (sprite local)</h2>
             <p>
-              Ícone de chave (wrench) adaptado no estilo Lucide, hospedado localmente em
+              Ícones adaptados no estilo Lucide (wrench, play, pause, skip), hospedados localmente em
               <code>/assets/icons/lucide-sprite.svg</code> — ISC License /
               <a href="https://lucide.dev">lucide.dev</a>.
+            </p>
+          </article>
+
+          <article class="attr-card">
+            <h2>Player muru. MP4</h2>
+            <p>
+              Os trechos exibidos no player são <strong>embeds públicos do YouTube</strong> (videoclipes
+              oficiais dos anos 2000). O áudio/vídeo permanece hospedado no YouTube; não redistribuímos
+              arquivos de músicas comerciais.
             </p>
           </article>
         </div>
@@ -52,8 +81,7 @@
       </main>
 
       <footer class="site-footer">
-        <p class="footer-tagline">Projeto Muru</p>
-        <hr class="footer-rule" />
+        <p class="footer-mark">projeto muru<span>.</span></p>
         <p class="footer-credit">Uma iniciativa da <strong>MACODE</strong>.</p>
         <nav class="footer-links" aria-label="Rodapé">
           <a href="/privacidade">Privacidade</a>

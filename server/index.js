@@ -46,19 +46,31 @@ const turnstileOrigins = turnstileConfigured()
   ? ['https://challenges.cloudflare.com']
   : [];
 
+const youtubeOrigins = [
+  'https://www.youtube.com',
+  'https://www.youtube-nocookie.com',
+];
+
+/** Scripts da IFrame API (widgetapi carrega de s.ytimg.com). */
+const youtubeScriptOrigins = [
+  'https://www.youtube.com',
+  'https://www.youtube-nocookie.com',
+  'https://s.ytimg.com',
+];
+
 app.use(
   helmet({
     contentSecurityPolicy: {
       useDefaults: true,
       directives: {
         'default-src': ["'self'"],
-        'script-src': ["'self'", ...turnstileOrigins],
+        'script-src': ["'self'", ...turnstileOrigins, ...youtubeScriptOrigins],
         'style-src': ["'self'"],
         'font-src': ["'self'", 'data:'],
-        'img-src': ["'self'", 'data:'],
+        'img-src': ["'self'", 'data:', 'https://i.ytimg.com'],
         'media-src': ["'self'"],
         'connect-src': ["'self'", ...turnstileOrigins],
-        'frame-src': turnstileOrigins.length ? turnstileOrigins : ["'none'"],
+        'frame-src': [...turnstileOrigins, ...youtubeOrigins],
         'frame-ancestors': ["'none'"],
         'base-uri': ["'self'"],
         'form-action': ["'self'"],
@@ -71,7 +83,8 @@ app.use(
       includeSubDomains: true,
       preload: false,
     },
-    referrerPolicy: { policy: 'no-referrer' },
+    // no-referrer impede embeds do YouTube (erro 153). Origin no cross-origin basta.
+    referrerPolicy: { policy: 'strict-origin-when-cross-origin' },
     crossOriginEmbedderPolicy: false,
   }),
 );

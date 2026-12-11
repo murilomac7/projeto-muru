@@ -1,4 +1,6 @@
 import { wireShareButtons } from './share.js';
+import { initMuruMp4 } from './player.js';
+import { celebrateWaitlistSuccess, initLandingEggs } from './eggs.js';
 
 const form = document.getElementById('waitlist-form');
 const emailInput = document.getElementById('email');
@@ -250,6 +252,7 @@ form?.addEventListener('submit', async (event) => {
     }
 
     setStatus('success', payload?.message || 'Quase lá! Confira seu e-mail para confirmar sua inscrição.');
+    celebrateWaitlistSuccess();
     sharePanel.hidden = false;
     resetTurnstile();
   } catch {
@@ -264,3 +267,5 @@ form?.addEventListener('submit', async (event) => {
 
 syncOptionalConsents();
 setupTurnstile();
+initMuruMp4(document);
+initLandingEggs(document);

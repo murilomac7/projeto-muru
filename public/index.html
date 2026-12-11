@@ -6,21 +6,22 @@
     <title>Projeto Muru — Uma nova rede social está chegando</title>
     <meta
       name="description"
-      content="Estamos criando um lugar na internet pra conhecer gente, fazer amigos e encontrar conversas que você vai querer continuar. Sem anúncios. Deixe seu e-mail para receber um convite."
+      content="Estamos criando um lugar na internet pra conhecer gente, fazer amigos e encontrar conversas que você vai querer continuar. Sem anúncios. Sem algoritmo decidindo por você."
     />
     <meta name="theme-color" content="#FF2F9F" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
     <meta property="og:type" content="website" />
     <meta property="og:title" content="E se a internet voltasse a ser divertida?" />
     <meta
       property="og:description"
-      content="Um lugar pra conhecer gente, fazer amigos e continuar boas conversas. Sem anúncios."
+      content="Uma rede social pra conversar de verdade. Sem anúncios. Sem algoritmo decidindo por você."
     />
     <meta property="og:locale" content="pt_BR" />
     <meta name="twitter:card" content="summary" />
     <meta name="twitter:title" content="E se a internet voltasse a ser divertida?" />
     <meta
       name="twitter:description"
-      content="Um lugar pra conhecer gente, fazer amigos e continuar boas conversas. Sem anúncios."
+      content="Uma rede social pra conversar de verdade. Sem anúncios. Sem algoritmo decidindo por você."
     />
     <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="/assets/fonts.css" />
@@ -28,144 +29,415 @@
     <link rel="stylesheet" href="/y2k.css" />
   </head>
   <body class="page-y2k">
+    <div class="y2k-bg" aria-hidden="true">
+      <div class="y2k-bg__layer y2k-bg__holo"></div>
+      <div class="y2k-bg__layer y2k-bg__grid"></div>
+      <div class="y2k-bg__layer y2k-bg__glow"></div>
+      <div class="y2k-bg__layer y2k-bg__grain"></div>
+    </div>
     <a class="skip-link" href="#conteudo">Ir para o conteúdo</a>
 
-    <div class="frame">
-      <header class="topbar">
-        <a class="brand" href="/" aria-label="Projeto Muru — início">
-          <span class="brand-text">projeto muru<span>.</span></span>
-        </a>
-        <a class="btn-construction" href="#conteudo" title="Pré-lançamento">
-          <svg aria-hidden="true"><use href="/assets/icons/lucide-sprite.svg#i-wrench"></use></svg>
-          em construção
-        </a>
-      </header>
+    <div class="page-layout">
+      <aside class="decoration-left">
+        <div class="deco-stickers" aria-hidden="true">
+          <img
+            class="pixel-art deco deco--floppy egg-hover"
+            src="/assets/decorations/pixel/floppy-disk.png"
+            width="60"
+            height="64"
+            alt=""
+            decoding="async"
+            data-egg="floppy"
+          />
+          <img
+            class="pixel-art deco deco--cd deco-anim-spin"
+            src="/assets/decorations/pixel/compact-disc.png"
+            width="96"
+            height="96"
+            alt=""
+            decoding="async"
+          />
+          <img
+            class="pixel-art deco deco--cursor"
+            src="/assets/decorations/pixel/cursor.png"
+            width="20"
+            height="32"
+            alt=""
+            decoding="async"
+          />
+          <img
+            class="pixel-art deco deco--hourglass deco-anim-swap"
+            src="/assets/decorations/pixel/hourglass.png"
+            width="22"
+            height="36"
+            alt=""
+            decoding="async"
+          />
+          <img
+            class="pixel-art deco deco--sparkle deco--sparkle-l1 deco-anim-twinkle"
+            src="/assets/decorations/pixel/sparkle.png"
+            width="32"
+            height="32"
+            alt=""
+            decoding="async"
+          />
+          <img
+            class="pixel-art deco deco--sparkle deco--sparkle-l2 deco-anim-twinkle-delay"
+            src="/assets/decorations/pixel/sparkle-2.png"
+            width="28"
+            height="28"
+            alt=""
+            decoding="async"
+          />
+          <img
+            class="pixel-art deco deco--sparkle deco--sparkle-l3"
+            src="/assets/decorations/pixel/sparkle-gold-1.png"
+            width="26"
+            height="28"
+            alt=""
+            decoding="async"
+          />
+          <span class="deco deco-emote deco--emote-l" aria-hidden="true">:)</span>
+        </div>
 
-      <main id="conteudo" class="invite">
-        <img
-          class="hero-kitten"
-          src="/assets/y2k/kitten.png"
-          width="320"
-          height="240"
-          alt="Gatinho dormindo do Projeto Muru"
-        />
-        <img class="hero-logo" src="/assets/y2k/logo-muru.png" width="300" height="123" alt="muru." />
-
-        <h1 id="titulo">
-          E se a internet voltasse a ser <span class="mark-underline">divertida</span>?
-        </h1>
-        <p class="lead">
-          Estamos criando uma rede social pra conhecer gente, fazer amigos e encontrar conversas que
-          você vai querer continuar.
-        </p>
-
-        <form id="waitlist-form" class="signup" novalidate>
-          <div class="field">
-            <label for="email">Seu e-mail</label>
-            <input
-              id="email"
-              name="email"
-              type="email"
-              autocomplete="email"
-              inputmode="email"
-              maxlength="254"
-              required
-              placeholder="voce@email.com"
-            />
-            <p class="hint">Deixa seu e-mail. Quando a porta abrir, a gente te chama.</p>
+        <aside id="muru-mp4" class="muru-mp4" data-mode="now" aria-label="Player muru. MP4 — hits dos anos 2000 no YouTube">
+          <div class="muru-mp4__chrome">
+            <span class="muru-mp4__brand">muru. MP4</span>
+            <span class="muru-mp4__spec">MP4 · 1GB</span>
           </div>
 
-          <details class="extra-details" id="name-details">
-            <summary>+ Tem uma ideia melhor de nome? A gente aceita palpites.</summary>
-            <div class="field extra-field">
-              <label class="sr-only" for="name-suggestion">Sugestão de nome</label>
-              <input
-                id="name-suggestion"
-                name="nameSuggestion"
-                type="text"
-                maxlength="80"
-                autocomplete="off"
-                placeholder="Que nome você daria pra essa rede?"
-                aria-describedby="name-hint"
-              />
-              <p id="name-hint" class="hint">
-                É opcional. Sua ideia poderá ajudar na escolha do nome. Evite incluir informações
-                pessoais na sugestão.
-              </p>
-              <label class="check" id="consent-name-wrap" hidden>
-                <input id="consent-name" name="consentName" type="checkbox" />
-                <span>Autorizo o uso da minha sugestão de nome para avaliar ideias do projeto.</span>
-              </label>
+          <div class="muru-mp4__screen">
+            <div class="muru-mp4__menu-head" aria-hidden="true">
+              <span>MÚSICAS</span>
+              <span class="muru-mp4__batt" title="bateria">▮▮▮</span>
             </div>
-          </details>
 
-          <details class="extra-details" id="wish-details">
-            <summary>+ Quer deixar uma ideia, sugestão ou desejo pra rede?</summary>
-            <div class="field extra-field">
-              <label class="sr-only" for="wish-suggestion">Sugestão para a rede</label>
-              <textarea
-                id="wish-suggestion"
-                name="wishSuggestion"
-                maxlength="1000"
-                rows="4"
-                autocomplete="off"
-                placeholder="Ex.: quero algo bem nostálgico, reinventado, um jogo, comunidades…"
-                aria-describedby="wish-hint"
-              ></textarea>
-              <p id="wish-hint" class="hint">
-                Conta o que você gostaria de ver por aqui. Evite incluir dados pessoais.
-              </p>
-              <label class="check" id="consent-wish-wrap" hidden>
-                <input id="consent-wish" name="consentWish" type="checkbox" />
-                <span>Autorizo o uso da minha sugestão para orientar o desenvolvimento do projeto.</span>
-              </label>
+            <ul class="muru-mp4__menu" data-mp4-menu hidden>
+              <li>
+                <button type="button" data-playlist-id="all">
+                  <span class="muru-mp4__ico" aria-hidden="true">⇄</span>
+                  <span>Todas as músicas</span>
+                  <span class="muru-mp4__chev" aria-hidden="true">›</span>
+                </button>
+              </li>
+              <li>
+                <button type="button" data-playlist-id="brasil">
+                  <span class="muru-mp4__ico" aria-hidden="true">♪</span>
+                  <span>Brasil 2000</span>
+                  <span class="muru-mp4__chev" aria-hidden="true">›</span>
+                </button>
+              </li>
+              <li>
+                <button type="button" data-playlist-id="emo">
+                  <span class="muru-mp4__ico" aria-hidden="true">🎸</span>
+                  <span>Emo &amp; Rock</span>
+                  <span class="muru-mp4__chev" aria-hidden="true">›</span>
+                </button>
+              </li>
+              <li>
+                <button type="button" data-playlist-id="intl">
+                  <span class="muru-mp4__ico" aria-hidden="true">♪</span>
+                  <span>Pop internacional</span>
+                  <span class="muru-mp4__chev" aria-hidden="true">›</span>
+                </button>
+              </li>
+              <li>
+                <button type="button" data-playlist-id="festa">
+                  <span class="muru-mp4__ico" aria-hidden="true">💿</span>
+                  <span>Festa no Apê</span>
+                  <span class="muru-mp4__chev" aria-hidden="true">›</span>
+                </button>
+              </li>
+              <li>
+                <button type="button" data-playlist-id="classics">
+                  <span class="muru-mp4__ico" aria-hidden="true">🖥️</span>
+                  <span>Internet classics</span>
+                  <span class="muru-mp4__chev" aria-hidden="true">›</span>
+                </button>
+              </li>
+            </ul>
+
+            <div class="muru-mp4__video">
+              <div
+                id="muru-yt-host"
+                class="muru-mp4__yt"
+                data-yt-host
+                title="Player de vídeo YouTube"
+              ></div>
             </div>
-          </details>
-
-          <label class="check">
-            <input id="consent-waitlist" name="consentWaitlist" type="checkbox" required />
-            <span>
-              Quero entrar na lista de espera e autorizo o uso do meu e-mail para confirmar minha
-              inscrição e enviar meu convite, conforme a
-              <a href="/privacidade">Política de Privacidade</a>.
-            </span>
-          </label>
-
-          <label class="check">
-            <input id="consent-updates" name="consentUpdates" type="checkbox" />
-            <span>
-              Também quero acompanhar as novidades do Projeto Muru enquanto ele está sendo construído.
-            </span>
-          </label>
-
-          <div class="hp" aria-hidden="true">
-            <label for="website">Website</label>
-            <input id="website" name="website" type="text" tabindex="-1" autocomplete="off" />
+            <div class="muru-mp4__meta">
+              <span class="muru-mp4__dot" aria-hidden="true">
+                <svg><use href="/assets/icons/lucide-sprite.svg#i-play"></use></svg>
+              </span>
+              <span class="muru-mp4__title" data-track-title>Carregando trilha…</span>
+            </div>
+            <div class="muru-mp4__bar" aria-hidden="true">
+              <span data-progress></span>
+            </div>
+            <span class="muru-mp4__source">YouTube</span>
           </div>
 
-          <div id="turnstile-wrap" class="turnstile-wrap" hidden>
-            <div id="turnstile-widget" class="cf-turnstile" data-theme="light"></div>
+          <div class="muru-mp4__controls">
+            <button class="muru-mp4__nav muru-mp4__nav--prev" type="button" data-prev aria-label="Faixa anterior">
+              <svg><use href="/assets/icons/lucide-sprite.svg#i-skip"></use></svg>
+            </button>
+            <button class="muru-mp4__menu-btn" type="button" data-menu-btn aria-label="Abrir menu de playlists" aria-expanded="false">
+              MENU
+            </button>
+            <button class="muru-mp4__play sr-only" type="button" data-play data-state="playing" aria-label="Pausar">
+              <svg class="icon-play"><use href="/assets/icons/lucide-sprite.svg#i-play"></use></svg>
+              <svg class="icon-pause"><use href="/assets/icons/lucide-sprite.svg#i-pause"></use></svg>
+            </button>
+            <button class="muru-mp4__nav" type="button" data-next aria-label="Próxima faixa">
+              <svg><use href="/assets/icons/lucide-sprite.svg#i-skip"></use></svg>
+            </button>
           </div>
 
-          <button class="btn" id="submit-btn" type="submit">
-            <span>Quero meu convite</span>
-            <span class="btn__icon btn-arrow" aria-hidden="true">→</span>
+          <p class="muru-mp4__tagline" data-mp4-egg>♫ sua internet tem trilha sonora</p>
+        </aside>
+      </aside>
+
+      <div class="main-content">
+        <header class="topbar">
+          <a class="brand" href="/" aria-label="Projeto Muru — início" data-egg-logo>
+            <span class="brand-text">projeto muru<span>.</span></span>
+          </a>
+          <button
+            class="btn-construction"
+            type="button"
+            data-egg-construction
+            title="Pré-lançamento · clique pra um segredo"
+            aria-describedby="construction-tip"
+          >
+            <svg aria-hidden="true"><use href="/assets/icons/lucide-sprite.svg#i-wrench"></use></svg>
+            em construção
           </button>
+          <span id="construction-tip" class="sr-only">Ainda estamos montando a festa. Entra na lista :)</span>
+        </header>
 
-          <p class="cta-help">Você pode sair da lista quando quiser.</p>
+        <main id="conteudo" class="invite">
+          <img
+            class="hero-logo"
+            src="/assets/y2k/logo-muru.png"
+            width="300"
+            height="123"
+            alt="muru."
+            data-egg-logo-img
+          />
 
-          <div id="form-status" class="status" role="status" aria-live="polite" hidden></div>
+          <h1 id="titulo">
+            E se a internet voltasse a ser <span class="mark-underline">divertida</span>?
+          </h1>
+          <p class="lead">
+            Estamos criando uma rede social pra conhecer gente, fazer amigos e encontrar conversas que
+            você vai querer continuar.
+          </p>
+          <p class="proposal-badge" role="note">
+            Sem anúncios. Sem algoritmo decidindo por você.
+          </p>
 
-          <div id="share-panel" class="share-panel" hidden>
-            <p class="share-title">Tem alguém que ia gostar disso?</p>
-            <p>Manda a página pra essa pessoa também.</p>
-            <div class="share-actions">
-              <button class="btn btn-ghost" id="share-btn" type="button">Compartilhar a página</button>
-              <button class="btn btn-ghost" id="copy-btn" type="button">Copiar link</button>
+          <form id="waitlist-form" class="signup" novalidate>
+            <div class="field">
+              <label for="email">Seu e-mail</label>
+              <input
+                id="email"
+                name="email"
+                type="email"
+                autocomplete="email"
+                inputmode="email"
+                maxlength="254"
+                required
+                placeholder="voce@email.com"
+              />
+              <p class="hint">Deixa seu e-mail. Quando a porta abrir, a gente te chama.</p>
             </div>
+
+            <details class="extra-details" id="name-details">
+              <summary>+ Tem uma ideia melhor de nome? A gente aceita palpites.</summary>
+              <div class="field extra-field">
+                <label class="sr-only" for="name-suggestion">Sugestão de nome</label>
+                <input
+                  id="name-suggestion"
+                  name="nameSuggestion"
+                  type="text"
+                  maxlength="80"
+                  autocomplete="off"
+                  placeholder="Que nome você daria pra essa rede?"
+                  aria-describedby="name-hint"
+                />
+                <p id="name-hint" class="hint">
+                  É opcional. Sua ideia poderá ajudar na escolha do nome. Evite incluir informações
+                  pessoais na sugestão.
+                </p>
+                <label class="check" id="consent-name-wrap" hidden>
+                  <input id="consent-name" name="consentName" type="checkbox" />
+                  <span>Autorizo o uso da minha sugestão de nome para avaliar ideias do projeto.</span>
+                </label>
+              </div>
+            </details>
+
+            <details class="extra-details" id="wish-details">
+              <summary>+ Quer deixar uma ideia, sugestão ou desejo pra rede?</summary>
+              <div class="field extra-field">
+                <label class="sr-only" for="wish-suggestion">Sugestão para a rede</label>
+                <textarea
+                  id="wish-suggestion"
+                  name="wishSuggestion"
+                  maxlength="1000"
+                  rows="4"
+                  autocomplete="off"
+                  placeholder="Ex.: quero algo bem nostálgico, reinventado, um jogo, comunidades…"
+                  aria-describedby="wish-hint"
+                ></textarea>
+                <p id="wish-hint" class="hint">
+                  Conta o que você gostaria de ver por aqui. Evite incluir dados pessoais.
+                </p>
+                <label class="check" id="consent-wish-wrap" hidden>
+                  <input id="consent-wish" name="consentWish" type="checkbox" />
+                  <span>Autorizo o uso da minha sugestão para orientar o desenvolvimento do projeto.</span>
+                </label>
+              </div>
+            </details>
+
+            <label class="check">
+              <input id="consent-waitlist" name="consentWaitlist" type="checkbox" required />
+              <span>
+                Quero entrar na lista de espera e autorizo o uso do meu e-mail para confirmar minha
+                inscrição e enviar meu convite, conforme a
+                <a href="/privacidade">Política de Privacidade</a>.
+              </span>
+            </label>
+
+            <label class="check">
+              <input id="consent-updates" name="consentUpdates" type="checkbox" />
+              <span>
+                Também quero acompanhar as novidades do Projeto Muru enquanto ele está sendo construído.
+              </span>
+            </label>
+
+            <div class="hp" aria-hidden="true">
+              <label for="website">Website</label>
+              <input id="website" name="website" type="text" tabindex="-1" autocomplete="off" />
+            </div>
+
+            <button class="btn" id="submit-btn" type="submit">
+              <span>Quero meu convite</span>
+              <span class="btn__icon btn-arrow" aria-hidden="true">→</span>
+            </button>
+
+            <p class="cta-help">Você pode sair da lista quando quiser.</p>
+
+            <div id="turnstile-wrap" class="turnstile-wrap" hidden>
+              <div id="turnstile-widget" class="cf-turnstile" data-theme="light"></div>
+            </div>
+
+            <div id="form-status" class="status" role="status" aria-live="polite" hidden></div>
+
+            <div id="share-panel" class="share-panel" hidden>
+              <p class="share-title">Tem alguém que ia gostar disso?</p>
+              <p>Manda a página pra essa pessoa também.</p>
+              <div class="share-actions">
+                <button class="btn btn-ghost" id="share-btn" type="button">Compartilhar a página</button>
+                <button class="btn btn-ghost" id="copy-btn" type="button">Copiar link</button>
+              </div>
+            </div>
+          </form>
+        </main>
+      </div>
+
+      <aside class="decoration-right">
+        <img
+          class="pixel-art deco deco--smiley egg-smiley"
+          src="/assets/decorations/pixel/smiley.png"
+          width="55"
+          height="55"
+          alt=""
+          decoding="async"
+          data-smiley-src="/assets/decorations/pixel/smiley.png"
+          data-smiley-alt="/assets/decorations/pixel/smiley-wink.png"
+          title=";) "
+        />
+        <div class="deco-passive" aria-hidden="true">
+        <img
+          class="pixel-art deco deco--smiley-2"
+          src="/assets/decorations/pixel/smiley-cool.png"
+          width="52"
+          height="51"
+          alt=""
+          decoding="async"
+        />
+        <img
+          class="pixel-art deco deco--smiley-3"
+          src="/assets/decorations/pixel/smiley-hearts.png"
+          width="52"
+          height="51"
+          alt=""
+          decoding="async"
+        />
+        <img
+          class="pixel-art deco deco--crt"
+          src="/assets/decorations/pixel/crt-computer.png"
+          width="140"
+          height="138"
+          alt=""
+          decoding="async"
+        />
+
+        <div class="muru-messenger" data-messenger>
+          <div class="muru-messenger__titlebar">
+            <span class="muru-messenger__title">muru. messenger</span>
+            <span class="muru-messenger__ornaments">
+              <span class="muru-messenger__ornament"></span>
+              <span class="muru-messenger__ornament"></span>
+              <span class="muru-messenger__ornament muru-messenger__ornament--close"></span>
+            </span>
           </div>
-        </form>
-      </main>
+          <div class="muru-messenger__body">
+            <p class="muru-messenger__caption">recados do projeto</p>
+            <ul class="muru-messenger__status">
+              <li><span class="muru-messenger__lamp muru-messenger__lamp--online"></span> Online</li>
+              <li><span class="muru-messenger__lamp muru-messenger__lamp--away"></span> Ausente</li>
+              <li><span class="muru-messenger__lamp muru-messenger__lamp--busy"></span> Ocupado</li>
+            </ul>
+            <p class="muru-messenger__bubble" data-messenger-bubble>oi, sumido! :)</p>
+          </div>
+        </div>
+
+        <img
+          class="pixel-art deco deco--envelope"
+          src="/assets/decorations/pixel/envelope.png"
+          width="72"
+          height="53"
+          alt=""
+          decoding="async"
+        />
+        <img
+          class="pixel-art deco deco--sparkle deco--sparkle-r1 deco-anim-twinkle"
+          src="/assets/decorations/pixel/sparkle-3.png"
+          width="22"
+          height="22"
+          alt=""
+          decoding="async"
+        />
+        <img
+          class="pixel-art deco deco--sparkle deco--sparkle-r2 deco-anim-twinkle-delay"
+          src="/assets/decorations/pixel/sparkle-gold.png"
+          width="48"
+          height="31"
+          alt=""
+          decoding="async"
+        />
+        <img
+          class="pixel-art deco deco--sparkle deco--sparkle-r3"
+          src="/assets/decorations/pixel/sparkle-5.png"
+          width="16"
+          height="16"
+          alt=""
+          decoding="async"
+        />
+        <span class="deco deco-emote deco--emote-r">xD</span>
+        </div>
+      </aside>
 
       <footer class="site-footer">
         <p class="footer-mark">projeto muru<span>.</span></p>
@@ -173,9 +445,12 @@
         <nav class="footer-links" aria-label="Rodapé">
           <a href="/privacidade">Privacidade</a>
           <a href="/privacidade#contato">Contato</a>
+          <a href="/atribuicoes">Atribuições</a>
         </nav>
       </footer>
     </div>
+
+    <div id="muru-toast" class="muru-toast" role="status" aria-live="polite" hidden></div>
 
     <script src="/app.js" type="module"></script>
   </body>
