@@ -445,6 +445,21 @@ a:hover {
   color: var(--error);
 }
 
+.resend-wrap {
+  margin-top: 0.65rem;
+  text-align: left;
+}
+
+.resend-wrap[hidden] {
+  display: none !important;
+}
+
+.resend-wrap .btn-ghost {
+  width: auto;
+  min-width: 0;
+  padding-inline: 0.9rem;
+}
+
 .share-panel {
   margin-top: 0.25rem;
   padding-top: 1rem;

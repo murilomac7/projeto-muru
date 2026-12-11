@@ -324,23 +324,22 @@ export function createWaitlistRouter(store) {
         });
       }
 
+      if (!created && !reopened && entry.status === 'pending') {
+        return res.status(202).json({
+          status: 'pending_confirmation',
+          message:
+            'Esse e-mail já está na lista, mas ainda falta confirmar. Confira a caixa de entrada e o spam — ou peça um novo link abaixo.',
+        });
+      }
+
       let mailSent = false;
-      if (entry.status === 'pending') {
+      if ((created || reopened) && entry.status === 'pending') {
         try {
           const mail = await issueConfirmationMail(store, entry);
           mailSent = Boolean(mail.sent);
         } catch (mailError) {
           console.error('[muru] falha ao enviar e-mail de confirmação', mailError.message);
         }
-      }
-
-      if (!created && !reopened && entry.status === 'pending') {
-        return res.status(202).json({
-          status: 'pending_confirmation',
-          message: mailSent
-            ? 'Esse e-mail já está na lista, mas ainda falta confirmar. Mandamos outro link — confira a caixa de entrada e o spam.'
-            : 'Esse e-mail já está na lista, mas ainda falta confirmar. Confira o e-mail que enviamos (e o spam) ou tente de novo daqui a pouco.',
-        });
       }
 
       return res.status(202).json(genericAccepted(mailSent));
@@ -426,27 +425,51 @@ export function createWaitlistRouter(store) {
     try {
       const emailRaw = req.body?.email;
       if (!isValidEmail(emailRaw)) {
-        return res.status(202).json(genericAccepted(false));
+        return res.status(400).json({
+          error: 'invalid_email',
+          message: 'Confira se o e-mail está escrito certinho.',
+        });
       }
 
       const emailNormalized = normalizeEmail(emailRaw);
       const emailGate = emailLimiter.check(`resend:${emailNormalized}`);
       if (!emailGate.allowed) {
-        return res.status(202).json(genericAccepted(false));
+        return res.status(429).json({
+          error: 'rate_limited',
+          message: 'Espera um pouco antes de pedir outro link.',
+        });
       }
 
       const entry = await store.findByNormalizedEmail(emailNormalized);
-      let mailSent = false;
-      if (entry && entry.status === 'pending') {
-        try {
-          const mail = await issueConfirmationMail(store, entry);
-          mailSent = Boolean(mail.sent);
-        } catch (mailError) {
-          console.error('[muru] resend mail error', mailError.message);
-        }
+
+      if (entry && ['confirmed', 'invited'].includes(entry.status)) {
+        return res.status(200).json({
+          status: 'already_confirmed',
+          message: 'Esse e-mail já está inscrito na lista. Quando chegar sua vez, a gente te avisa.',
+        });
       }
 
-      return res.status(202).json(genericAccepted(mailSent));
+      if (!entry || entry.status !== 'pending') {
+        return res.status(202).json({
+          status: 'accepted',
+          message: 'Se esse e-mail estiver pendente de confirmação, você recebe um novo link em breve.',
+        });
+      }
+
+      let mailSent = false;
+      try {
+        const mail = await issueConfirmationMail(store, entry);
+        mailSent = Boolean(mail.sent);
+      } catch (mailError) {
+        console.error('[muru] resend mail error', mailError.message);
+      }
+
+      return res.status(202).json({
+        status: mailSent ? 'resent' : 'resend_wait',
+        message: mailSent
+          ? 'Pronto — enviamos outro link. Confira a caixa de entrada e o spam.'
+          : 'Ainda não dá pra reenviar. Espera um pouco e tenta de novo.',
+      });
     } catch (error) {
       console.error('[muru] resend error', error);
       return res.status(503).json({

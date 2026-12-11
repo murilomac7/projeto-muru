@@ -16,9 +16,13 @@ const consentNameWrap = document.getElementById('consent-name-wrap');
 const consentWishWrap = document.getElementById('consent-wish-wrap');
 const submitBtn = document.getElementById('submit-btn');
 const statusEl = document.getElementById('form-status');
+const resendWrap = document.getElementById('resend-wrap');
+const resendLinkBtn = document.getElementById('resend-link-btn');
 const sharePanel = document.getElementById('share-panel');
 const turnstileWrap = document.getElementById('turnstile-wrap');
 const turnstileWidget = document.getElementById('turnstile-widget');
+
+let lastSignupEmail = '';
 
 const MESSAGES = {
   invalidEmail: 'Confira se o e-mail está escrito certinho.',
@@ -50,6 +54,16 @@ function clearStatus() {
   statusEl.hidden = true;
   statusEl.textContent = '';
   statusEl.className = 'status';
+}
+
+function showResendPrompt(email) {
+  lastSignupEmail = String(email || '').trim();
+  if (!resendWrap || !lastSignupEmail) return;
+  resendWrap.hidden = false;
+}
+
+function hideResendPrompt() {
+  if (resendWrap) resendWrap.hidden = true;
 }
 
 function isValidEmail(value) {
@@ -258,6 +272,7 @@ form?.addEventListener('submit', async (event) => {
 
     if (statusKind === 'already_confirmed') {
       setStatus('info', message);
+      hideResendPrompt();
       sharePanel.hidden = false;
       resetTurnstile();
       return;
@@ -265,12 +280,14 @@ form?.addEventListener('submit', async (event) => {
 
     if (statusKind === 'pending_confirmation') {
       setStatus('info', message);
+      showResendPrompt(email);
       sharePanel.hidden = false;
       resetTurnstile();
       return;
     }
 
     setStatus('success', message);
+    showResendPrompt(email);
     const submitRect = submitBtn.getBoundingClientRect();
     celebrateWaitlistSuccess({
       clientX: submitRect.left + submitRect.width / 2,
@@ -285,6 +302,50 @@ form?.addEventListener('submit', async (event) => {
     submitBtn.disabled = false;
     if (labelSpan) labelSpan.textContent = previousLabel;
     else submitBtn.textContent = previousLabel;
+  }
+});
+
+resendLinkBtn?.addEventListener('click', async () => {
+  const email = lastSignupEmail || String(emailInput?.value || '').trim();
+  if (!isValidEmail(email)) {
+    setStatus('error', MESSAGES.invalidEmail);
+    return;
+  }
+
+  resendLinkBtn.disabled = true;
+  const previous = resendLinkBtn.textContent;
+  resendLinkBtn.textContent = 'Enviando...';
+
+  try {
+    const res = await fetch('/api/waitlist/resend', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email }),
+    });
+    const payload = await res.json().catch(() => ({}));
+
+    if (res.status === 429) {
+      setStatus('info', payload?.message || 'Espera um pouco antes de pedir outro link.');
+      return;
+    }
+
+    if (!res.ok) {
+      setStatus('error', payload?.message || MESSAGES.failure);
+      return;
+    }
+
+    if (payload?.status === 'already_confirmed') {
+      setStatus('info', payload.message);
+      hideResendPrompt();
+      return;
+    }
+
+    setStatus(payload?.status === 'resent' ? 'success' : 'info', payload?.message || 'Se esse e-mail estiver pendente, o link chega em breve.');
+  } catch {
+    setStatus('error', MESSAGES.failure);
+  } finally {
+    resendLinkBtn.disabled = false;
+    resendLinkBtn.textContent = previous;
   }
 });
 
