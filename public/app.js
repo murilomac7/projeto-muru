@@ -252,7 +252,25 @@ form?.addEventListener('submit', async (event) => {
       return;
     }
 
-    setStatus('success', payload?.message || 'Quase lá! Confira seu e-mail para confirmar sua inscrição.');
+    const statusKind = payload?.status;
+    const message =
+      payload?.message || 'Quase lá! Confira seu e-mail para confirmar sua inscrição.';
+
+    if (statusKind === 'already_confirmed') {
+      setStatus('info', message);
+      sharePanel.hidden = false;
+      resetTurnstile();
+      return;
+    }
+
+    if (statusKind === 'pending_confirmation') {
+      setStatus('info', message);
+      sharePanel.hidden = false;
+      resetTurnstile();
+      return;
+    }
+
+    setStatus('success', message);
     const submitRect = submitBtn.getBoundingClientRect();
     celebrateWaitlistSuccess({
       clientX: submitRect.left + submitRect.width / 2,

@@ -317,14 +317,30 @@ export function createWaitlistRouter(store) {
         updatesConsentedAt: consentUpdates ? now : null,
       });
 
+      if (['confirmed', 'invited'].includes(entry.status)) {
+        return res.status(200).json({
+          status: 'already_confirmed',
+          message: 'Esse e-mail já está inscrito na lista. Quando chegar sua vez, a gente te avisa.',
+        });
+      }
+
       let mailSent = false;
-      if ((created || reopened) && entry.status === 'pending') {
+      if (entry.status === 'pending') {
         try {
           const mail = await issueConfirmationMail(store, entry);
           mailSent = Boolean(mail.sent);
         } catch (mailError) {
           console.error('[muru] falha ao enviar e-mail de confirmação', mailError.message);
         }
+      }
+
+      if (!created && !reopened && entry.status === 'pending') {
+        return res.status(202).json({
+          status: 'pending_confirmation',
+          message: mailSent
+            ? 'Esse e-mail já está na lista, mas ainda falta confirmar. Mandamos outro link — confira a caixa de entrada e o spam.'
+            : 'Esse e-mail já está na lista, mas ainda falta confirmar. Confira o e-mail que enviamos (e o spam) ou tente de novo daqui a pouco.',
+        });
       }
 
       return res.status(202).json(genericAccepted(mailSent));
