@@ -992,8 +992,28 @@ body.page-y2k {
   }
 }
 
+/* CSP bloqueia style="" — stacking precisa vir do CSS, senão o .y2k-bg cobre o texto */
+.page-y2k .confirm-page {
+  position: relative;
+  z-index: 2;
+  width: min(100% - 2rem, 46rem);
+  margin-inline: auto;
+}
+
 .page-y2k .confirm-page .simple-page {
   text-align: center;
+}
+
+.page-y2k .confirm-page .btn[hidden],
+.page-y2k .confirm-page .share-actions[hidden],
+.page-y2k .confirm-page .share-panel[hidden],
+.page-y2k .confirm-page form[hidden] {
+  display: none !important;
+}
+
+.page-y2k .confirm-page .share-actions .btn:not(.btn-ghost) {
+  width: auto;
+  min-width: 14rem;
 }
 
 .page-y2k .confirm-page .simple-page h1 {
@@ -1042,6 +1062,10 @@ body.page-y2k {
   flex-wrap: wrap;
   gap: 0.55rem;
   margin-top: 0.85rem;
+}
+
+.page-y2k .confirm-page .confirm-resend {
+  margin-top: 1rem;
 }
 
 .page-y2k .site-footer {

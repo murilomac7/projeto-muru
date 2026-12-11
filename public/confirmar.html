@@ -21,7 +21,7 @@
     </div>
     <a class="skip-link" href="#conteudo">Ir para o conteúdo</a>
 
-    <div class="frame confirm-page" style="max-width: 46rem; position: relative; z-index: 2">
+    <div class="frame confirm-page">
       <header class="topbar">
         <a class="brand" href="/" aria-label="Projeto Muru — início">
           <span class="brand-text">projeto muru<span>.</span></span>
@@ -45,14 +45,14 @@
           <div id="confirm-status" class="status" role="status" aria-live="polite" hidden></div>
 
           <div id="confirm-actions" class="share-actions" hidden>
-            <button class="btn" id="confirm-btn" type="button" hidden style="width: auto; min-width: 14rem">
+            <button class="btn" id="confirm-btn" type="button" hidden>
               <span>Confirmar meu e-mail</span>
               <span class="btn-arrow" aria-hidden="true">→</span>
             </button>
             <button class="btn btn-ghost" id="resend-toggle" type="button" hidden>Pedir nova confirmação</button>
           </div>
 
-          <form id="resend-form" hidden style="margin-top: 1rem">
+          <form id="resend-form" class="confirm-resend" hidden>
             <div class="field">
               <label for="resend-email">Seu e-mail</label>
               <input id="resend-email" name="email" type="email" autocomplete="email" required maxlength="254" />
