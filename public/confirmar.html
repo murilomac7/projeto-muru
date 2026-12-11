@@ -6,23 +6,35 @@
     <title>Confirmar inscrição — Projeto Muru</title>
     <meta name="robots" content="noindex, nofollow" />
     <meta name="description" content="Confirme seu e-mail para entrar na lista de espera do Projeto Muru." />
-    <meta name="theme-color" content="#E65BAA" />
+    <meta name="theme-color" content="#FF2F9F" />
     <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="/assets/fonts.css" />
     <link rel="stylesheet" href="/styles.css" />
+    <link rel="stylesheet" href="/y2k.css" />
   </head>
-  <body>
+  <body class="page-y2k">
+    <div class="y2k-bg" aria-hidden="true">
+      <div class="y2k-bg__layer y2k-bg__holo"></div>
+      <div class="y2k-bg__layer y2k-bg__grid"></div>
+      <div class="y2k-bg__layer y2k-bg__glow"></div>
+      <div class="y2k-bg__layer y2k-bg__grain"></div>
+    </div>
     <a class="skip-link" href="#conteudo">Ir para o conteúdo</a>
 
-    <div class="frame">
+    <div class="frame confirm-page" style="max-width: 46rem; position: relative; z-index: 2">
       <header class="topbar">
-        <a class="brand" href="/">projeto muru<span>.</span></a>
-        <p class="stage">Confirmação</p>
+        <a class="brand" href="/" aria-label="Projeto Muru — início">
+          <span class="brand-text">projeto muru<span>.</span></span>
+        </a>
+        <a class="btn-construction" href="/">
+          <svg aria-hidden="true"><use href="/assets/icons/lucide-sprite.svg#i-wrench"></use></svg>
+          voltar
+        </a>
       </header>
 
       <main id="conteudo" class="simple-page">
-        <h1>Confirme seu e-mail</h1>
-        <p>
+        <h1 id="confirm-title">Confirme seu e-mail</h1>
+        <p id="confirm-lead">
           Para entrar na lista, confirme que este endereço é seu. A confirmação só acontece quando você
           clicar no botão abaixo.
         </p>
@@ -31,7 +43,8 @@
           <div id="confirm-celebrate"></div>
           <p id="confirm-copy">Verificando seu link…</p>
           <div id="confirm-status" class="status" role="status" aria-live="polite" hidden></div>
-          <div class="share-actions">
+
+          <div id="confirm-actions" class="share-actions" hidden>
             <button class="btn" id="confirm-btn" type="button" hidden style="width: auto; min-width: 14rem">
               <span>Confirmar meu e-mail</span>
               <span class="btn-arrow" aria-hidden="true">→</span>
@@ -62,15 +75,13 @@
       </main>
 
       <footer class="site-footer">
-        <a class="footer-mark" href="/">muru<span>.</span></a>
-        <p class="footer-tagline">Projeto Muru</p>
-        <hr class="footer-rule" />
+        <p class="footer-mark">projeto muru<span>.</span></p>
         <p class="footer-credit">Uma iniciativa da <strong>MACODE</strong>.</p>
         <nav class="footer-links" aria-label="Rodapé">
           <a href="/privacidade">Privacidade</a>
           <a href="/privacidade#contato">Contato</a>
         </nav>
-              </footer>
+      </footer>
     </div>
 
     <script src="/confirm.js" type="module"></script>

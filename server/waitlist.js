@@ -347,8 +347,20 @@ export function createWaitlistRouter(store) {
         });
       }
 
-      const active = await store.findActiveToken(hashToken(token), 'confirm');
+      const tokenHash = hashToken(token);
+      const active = await store.findActiveToken(tokenHash, 'confirm');
       if (!active) {
+        const prior = await store.findTokenAny(tokenHash, 'confirm');
+        if (prior?.entryId) {
+          const priorEntry = await store.findById(prior.entryId);
+          if (priorEntry && ['confirmed', 'invited'].includes(priorEntry.status)) {
+            return res.json({
+              status: 'confirmed',
+              alreadyConfirmed: true,
+              message: 'Pronto! Você já está na lista. Quando chegar sua vez, a gente te avisa.',
+            });
+          }
+        }
         return res.status(400).json({
           error: 'invalid_token',
           message: 'Esse link não está mais disponível. Você pode pedir um novo.',
@@ -357,6 +369,14 @@ export function createWaitlistRouter(store) {
 
       const consumed = await store.consumeToken(active.id);
       if (!consumed) {
+        const raced = await store.findById(active.entryId);
+        if (raced && ['confirmed', 'invited'].includes(raced.status)) {
+          return res.json({
+            status: 'confirmed',
+            alreadyConfirmed: true,
+            message: 'Pronto! Você já está na lista. Quando chegar sua vez, a gente te avisa.',
+          });
+        }
         return res.status(400).json({
           error: 'invalid_token',
           message: 'Esse link não está mais disponível. Você pode pedir um novo.',
@@ -516,8 +536,25 @@ export function createConfirmPeekHandler(store) {
     if (!token || typeof token !== 'string') {
       return res.json({ valid: false });
     }
-    const active = await store.findActiveToken(hashToken(token), 'confirm');
-    return res.json({ valid: Boolean(active) });
+    const tokenHash = hashToken(token);
+    const active = await store.findActiveToken(tokenHash, 'confirm');
+    if (active) {
+      return res.json({ valid: true, status: 'pending' });
+    }
+
+    const prior = await store.findTokenAny(tokenHash, 'confirm');
+    if (prior?.entryId) {
+      const entry = await store.findById(prior.entryId);
+      if (entry && ['confirmed', 'invited'].includes(entry.status)) {
+        return res.json({
+          valid: false,
+          alreadyConfirmed: true,
+          status: entry.status,
+        });
+      }
+    }
+
+    return res.json({ valid: false });
   };
 }
 

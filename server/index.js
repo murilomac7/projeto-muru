@@ -242,6 +242,11 @@ app.get('/confirmar.html', (req, res) => {
   res.redirect(301, `/confirmar${query ? `?${query}` : ''}`);
 });
 
+/* Atribuições fora do ar — não servir o HTML estático */
+app.get(['/atribuicoes', '/atribuicoes.html'], (_req, res) => {
+  res.status(404).sendFile(path.join(publicDir, '404.html'));
+});
+
 app.use(
   express.static(publicDir, {
     extensions: ['html'],
